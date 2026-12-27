@@ -3,11 +3,12 @@ export function modAniver(X) {
   const { db, $, esc, hoje, I, opt, toast, ask, ok, pe, voltar, recarrega, faz, draw } = X;
   const TIPOS = { esposa: 'Esposa', filho: 'Filho ou filha', genitor: 'Pai ou mãe', outro: 'Outro familiar' }, FILTRO = { t: 'Todos', i: 'Irmãos', f: 'Família', c: 'Bodas', n: 'Iniciação' };
   const d2 = (n) => String(n).padStart(2, '0'), ano = () => +hoje().slice(0, 4), anos = (n) => `${n} ano${n == 1 ? '' : 's'}`, mesN = (k, o = 'long') => new Date(2024, k - 1, 1).toLocaleDateString('pt-BR', { month: o }).replace('.', '');
-  const ler = async () => { const [f, d] = await Promise.all([db.from('familiares').select('*').order('nome'), db.from('irmaos_datas').select('*')]); X.T.fams = ok(f); X.T.datas = ok(d); };
+  const ler = async () => { const [f, d, j] = await Promise.all([db.from('familiares').select('*').order('nome'), db.from('irmaos_datas').select('*'), db.from('loja').select('fundacao').maybeSingle()]); X.T.fams = ok(f); X.T.datas = ok(d); X.T.fund = ok(j)?.fundacao; };
   const todos = () => {
     const at = new Map(X.T.irmaos.filter((i) => i.ativo).map((i) => [i.id, i])), l = [...at.values()].filter((i) => i.aniv_dia).map((i) => ({ k: 'i', d: i.aniv_dia, m: i.aniv_mes, t: 'Ir∴ ' + i.nome, s: 'Irmão' }));
     for (const f of X.T.fams) { const i = at.get(f.irmao_id); if (i && f.dia && f.mostrar) l.push({ k: 'f', d: f.dia, m: f.mes, t: f.nome, s: (f.tipo == 'esposa' ? 'Cunhada, esposa do Ir∴ ' : f.tipo == 'filho' ? 'Sobrinho(a), filho(a) do Ir∴ ' : 'Família do Ir∴ ') + i.nome }); }
     for (const x of X.T.datas) { const i = at.get(x.irmao_id); if (!i) continue; const e = X.T.fams.find((f) => f.irmao_id == i.id && f.tipo == 'esposa'), p = (dt, k, t, g) => { if (dt) l.push({ k, d: +dt.slice(8), m: +dt.slice(5, 7), a: +dt.slice(0, 4), t, s: g }); }; p(x.casamento, 'c', `Ir∴ ${i.nome}${e ? ' e ' + e.nome : ''}`, 'Casamento'); p(x.iniciacao, 'n', 'Ir∴ ' + i.nome, 'Iniciação' + (x.loja_iniciacao ? ', ' + x.loja_iniciacao : '')); }
+    if (X.T.fund) l.push({ k: 'l', d: +X.T.fund.slice(8), m: +X.T.fund.slice(5, 7), a: +X.T.fund.slice(0, 4), t: 'Fundação da nossa Loja', s: 'Cavaleiros de Adonhiram nº 204' });
     return l.sort((a, b) => a.m - b.m || a.d - b.d || 'ifcn'.indexOf(a.k) - 'ifcn'.indexOf(b.k) || a.t.localeCompare(b.t));
   };
   const bis = (a) => (a % 4 == 0 && a % 100 != 0) || a % 400 == 0, ehHoje = (x) => { const [, m, d] = hoje().split('-').map(Number); return x.m == m && (x.d == d || (x.m == 2 && x.d == 29 && d == 28 && !bis(ano()))) && !(x.a && x.a >= ano()); };

@@ -1,4 +1,4 @@
-// Geladeira, conta corrente, faturas, pagamentos do ágape e caixa.
+// Geladeira, conta corrente, faturas, e pagamentos do ágape. O caixa fica em caixa.js.
 export function modFinancas(X) {
   const { db, $, esc, R, num, hoje, D, DL, I, opt, toast, ask, rpc, ok, pe, ev, nm, parts, voltar, recarrega, draw, faz, cota } = X;
   const PRONTAS = [['pilsen', 'Lata de cerveja'], ['zero', 'Lata sem álcool'], ['longneck', 'Long neck'], ['cola', 'Lata de cola'], ['colazero', 'Lata de cola zero'], ['cola2', 'Garrafa de cola 2 L'], ['colazero2', 'Garrafa de cola zero 2 L'], ['guarana', 'Lata de guaraná'], ['agua', 'Água mineral'], ['gas', 'Água com gás'], ['uva', 'Suco de uva']];
@@ -46,7 +46,6 @@ export function modFinancas(X) {
       conta: () => lerConta(X.eu.id), contas: () => lerConta(), cc: () => lerConta(X.V.id),
       bebidas: async () => { await lerBeb(); X.T.custo = Object.fromEntries(ok(await db.from('bebidas_custo').select('*')).map((c) => [c.bebida_id, +c.custo])); },
       bform: async () => { await lerBeb(); X.T.custo = Object.fromEntries(ok(await db.from('bebidas_custo').select('*')).map((c) => [c.bebida_id, +c.custo])); },
-      caixa: async () => { X.T.caixa = ok(await db.from('caixa').select('*').order('criado_em', { ascending: false }).limit(1000)); },
       cfg: async () => { X.T.cfg = ok(await db.from('configuracao').select('*').single()); },
       evd: async () => { X.T.desp = ok(await db.from('evento_despesas').select('*').eq('evento_id', X.V.id).order('criado_em')); },
     },
@@ -67,7 +66,6 @@ export function modFinancas(X) {
       dividir: divide,
       contas() { const f = X.T.fat.filter((x) => !x.pago_em); return `<h1>Contas e faturas</h1><div class="rowb"><button class="btn p" data-a="faturar">Fechar o mês e gerar faturas</button></div><h2>Faturas a receber</h2>${f.map((x) => `<div class="li"><div><b>Ir∴ ${esc(pe(x.irmao_id)?.nome)}</b><br><span class="mut">${mes(x.competencia)} · ${R(x.valor)}</span>${x.informado_em ? ' <span class="tag y">Pix informado</span>' : x.vencimento < hoje() ? ' <span class="tag r">Vencida</span>' : ''}</div><button class="btn s" data-a="baixarFat" data-id="${x.id}">Dar baixa</button></div>`).join('') || '<p>Nenhuma fatura em aberto.</p>'}<h2>Consumo ainda não faturado</h2>${X.T.irmaos.map((i) => [i, soma(abertos(i.id), (l) => l.valor)]).filter(([i, v]) => i.ativo || v).sort((a, b) => b[1] - a[1]).map(([i, v]) => `<div class="li"><div>Ir∴ ${esc(i.nome)}<br><b>${R(v)}</b></div><button class="btn s" data-a="ir" data-s="cc" data-id="${i.id}">Extrato</button></div>`).join('')}`; },
       cc() { const l = abertos(X.V.id); return `${voltar('contas')}<h1>Ir∴ ${esc(pe(X.V.id)?.nome)}</h1><p class="big">${R(soma(l, (x) => x.valor))}</p>${extrato(l, 1)}`; },
-      caixa() { const c = X.T.caixa, t = (k) => soma(c.filter((x) => !k || x.categoria == k), (x) => x.valor); return `<h1>Caixa do Ágape</h1><div class="kp"><div><b>${R(t())}</b>saldo da conta</div><div><b>${R(t('refeicoes'))}</b>refeições</div><div><b>${R(t('geladeira'))}</b>geladeira</div></div>${c.some((x) => x.categoria == 'saldo') ? '' : '<div class="rowb"><button class="btn p" data-a="saldoIni">Informar saldo inicial</button></div>'}<h2>Movimentos</h2>${c.map((m) => `<div class="li"><div>${esc(m.descricao)}<br><span class="sm mut">${D(m.data)}</span></div><b class="v ${m.valor < 0 ? 'bad' : 'ok'}">${R(m.valor)}</b></div>`).join('') || '<p>Nenhum movimento.</p>'}`; },
     },
     A: {
       bmais(b) { X.V.cart[b.id] = (X.V.cart[b.id] || 0) + 1; draw(); }, bmenos(b) { if (!--X.V.cart[b.id]) delete X.V.cart[b.id]; draw(); },
@@ -85,7 +83,6 @@ export function modFinancas(X) {
       encerrar() { ask('Encerrar o evento? Depois disso ele não muda mais.', 'Encerrar', () => acao('Evento encerrado.', rpc, 'encerrar_evento', { p_evento: X.V.id })); },
       faturar() { ask('Gerar as faturas de todo o consumo em aberto?', 'Gerar faturas', () => acao((n) => (n ? `${n} faturas geradas.` : 'Não há consumo a faturar.'), rpc, 'gerar_faturas')); },
       baixarFat(b) { ask('Confirma que esta fatura foi paga?', 'Dar baixa', () => acao('Fatura paga.', rpc, 'baixar_fatura', { p_fatura: b.id })); },
-      saldoIni() { ask('Saldo atual da conta do Ágape', 'Salvar', (v) => acao('Saldo registrado.', rpc, 'registrar_saldo_inicial', { p_valor: num(v) }), [{ l: 'Valor', m: 'decimal' }]); },
       repor(b) { const x = X.T.beb.find((y) => y.id == b.id); ask('Repor ' + x.nome, 'Lançar entrada', (q, c) => acao('Entrada lançada.', rpc, 'repor_bebida', { p_bebida: b.id, p_quantidade: Math.floor(num(q)), p_custo: num(c) }), [{ l: 'Quantidade comprada', m: 'numeric' }, { l: 'Custo por unidade', m: 'decimal', v: String(X.T.custo[b.id] || '').replace('.', ',') }]); },
       contar(b) { const x = X.T.beb.find((y) => y.id == b.id); ask(`${x.nome}: o app espera ${x.estoque}`, 'Ajustar estoque', (q) => (/^\d+$/.test(q) ? acao((d) => (d < 0 ? `Faltam ${-d} sem registro.` : d > 0 ? `Sobram ${d}.` : 'Estoque confere.'), rpc, 'contar_bebida', { p_bebida: b.id, p_contado: +q }) : toast('Informe a quantidade contada.')), [{ l: 'Quantidade contada', m: 'numeric' }]); },
     },
