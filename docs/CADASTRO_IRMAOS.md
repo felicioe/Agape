@@ -2,7 +2,7 @@
 
 O super administrador abre Irmãos e acessos e seleciona Gerenciar cadastro de irmãos.
 A tela permite cadastrar, editar, pesquisar e inativar registros, com CIM, grau,
-filiação e aniversário. A alteração de grau registra o responsável e a data a partir
+filiação, aniversário e data de entrada no grau, quando conhecida. Ao mudar o grau, informe a nova data se ela estiver disponível. A alteração de grau registra o responsável e a data a partir
 da implantação. O histórico anterior não é reconstruído.
 
 Cargos e permissões temporárias continuam em Gestões. A inativação de quem tem
