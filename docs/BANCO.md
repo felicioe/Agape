@@ -56,6 +56,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `importar_extrato`, `ligar_extrato`, `lancar_extrato`, `ignorar_extrato`, `pendencias_todas`: conciliação do OFX
 - `gravar_intersticio(p_ref date, p_itens jsonb)`: confere e grava o relatório do GOSC
 - `criar_tablet`, `desligar_tablet`: adm; `tablet_dados`, `tablet_consumir`: sem login, com a chave do aparelho e o PIN do irmão
+- `chamada`, `marcar_chamada`, `marcar_confirmados`, `dispensar_agape`: presença na sessão e no ágape; marcar quem não confirmou inclui na lista e na cobrança
 - `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
 - `contar_bebida(p_bebida uuid, p_contado integer)`
 - `encerrar_evento(p_evento uuid)`
