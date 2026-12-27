@@ -58,7 +58,7 @@ export function modAgenda(X) {
       geriAg(b) { X.V = { m: 'adm', s: 'agendas', k: b.k }; draw(1); },
       criaLista() {
         const x = X.T.ag.find((y) => y.id == X.V.id), d = new Date(x.data + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 2); const pz = d.toISOString().slice(0, 10);
-        X.V = { m: 'adm', s: 'form', id: null, ok: 1, ag: x.id, pre: { nome: x.titulo.slice(0, 80), tipo: 'Outro', data: x.data, hora: x.hora || '', local: x.local || '', prazo: pz > hoje() ? pz : x.data, sessao_grau: null, sessao_hora: null, tem_agape: false, cobranca: 'gratuito' } }; draw(1);
+        X.V = { m: 'adm', s: 'form', id: null, ok: 1, ag: x.id, pre: { nome: x.titulo.slice(0, 80), tipo: 'Outro', data: x.data, hora: x.hora || '', local: x.local || '', prazo: pz > hoje() ? pz : x.data, sessao_grau: null, sessao_hora: null, tem_agape: false, conta_presenca: true, cobranca: 'gratuito' } }; draw(1);
       },
       soltaAg() { ask('Desvincular a lista desta data? O evento e as confirmações continuam guardados.', 'Desvincular', () => faz(async () => { await rpc('vincular_agenda', { p_id: X.V.id, p_evento: null }); await recarrega(1); toast('Lista desvinculada.'); })); },
       abaAgs() { X.V = { m: 'adm', s: 'agendas', k: X.V.k }; draw(1); },
