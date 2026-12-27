@@ -71,3 +71,5 @@ A função `acesso` recebe `entrar` (CIM + PIN) ou `criar` (CIM + código + PIN)
 Sirva a pasta com `python3 -m http.server` e abra `http://localhost:8000`. **O app local usa o banco real**: não grave dados de teste. Para testar regras do banco, use um bloco `do $$ ... $$` que termine em `raise exception`, para desfazer tudo.
 
 O que falta fazer está em `docs/PENDENCIAS.md`.
+
+**Cache:** o GitHub Pages guarda arquivos por 10 minutos. O `sw.js` revalida tudo a cada abertura. O estilo da animação de abertura fica dentro do `index.html`, para nunca aparecer sem formatação. Ao mudar `estilo.css` ou `app.js`, aumente o `?v=` no `index.html`.

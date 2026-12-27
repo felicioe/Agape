@@ -1,11 +1,12 @@
 // Guarda só as telas do app, para abrir com internet fraca. Dados do banco nunca são guardados.
-const C = 'agape-v2';
+const C = 'agape-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x != C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method != 'GET' || u.origin != location.origin) return;
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(C).then((k) => k.put(e.request, c))); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || Response.error())));
+  // no-cache: sempre confere com o servidor, para nunca misturar arquivos de versões diferentes
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(C).then((k) => k.put(e.request, c))); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || Response.error())));
 });
 
 // Alertas: o iPhone exige mostrar uma notificação a cada aviso recebido.
