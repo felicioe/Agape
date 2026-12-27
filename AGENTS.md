@@ -37,6 +37,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | `intersticio.js` | resumo do irmão no grau e sessões do relatório do GOSC |
 | `contatos.js` | contatos dos irmãos e cunhadas, com WhatsApp e e-mail |
 | `mensagens.js` | textos dos alertas, editáveis pelo adm (tabela `mensagens_push`) |
+| `tablet.js` | modo tablet da geladeira, sem ninguém logado |
 | `vida.js` | avaliação, frequência, aniversariantes, relatórios |
 | `acesso.js` | senha provisória e entrada com Face ID ou digital |
 | `instalar.js` | aviso para instalar o app no celular |

@@ -3,6 +3,7 @@ import { arte, blob, emPDF } from './arte.js';
 import { modGestao } from './gestao.js';
 import { modFinancas } from './financas.js';
 import { modVida } from './vida.js';
+import { modTablet } from './tablet.js';
 import { modContas } from './contas.js';
 import { modMensagens } from './mensagens.js';
 import { modCaixa } from './caixa.js';
@@ -138,6 +139,7 @@ const AD = {
 
 const saida = (alt) => `<img class="arte" id="arte" alt="${esc(alt)}"><p id="aviso" class="bad"></p><div class="rowb" id="saida" hidden><button class="btn p" data-a="enviar" data-t="jpg">Enviar imagem</button><button class="btn p" data-a="enviar" data-t="pdf">Enviar PDF</button><button class="btn" data-a="baixar" data-t="pdf">Baixar PDF</button><button class="btn" data-a="baixar" data-t="jpg">Baixar JPG</button><button class="btn" data-a="baixar" data-t="png">Baixar PNG</button></div>`;
 function login() {
+  if (tablet?.ativo() && !V.novo) return tablet.abre();
   $('#topo').hidden = true; document.body.className = ''; const n = V.novo;
   const pin = (id, l, k) => `<label for="${id}">${l}</label><input id="${id}" class="pin" type="password" inputmode="numeric" autocomplete="${k}-password" required maxlength="6">`;
   app.innerHTML = `<main class="login"><img alt="Brasão da Loja Cavaleiros de Adonhiram 204" src="img/brasao.webp"><h1 style="margin-top:14px">${n ? 'Crie o seu PIN' : 'Ágapes 204'}</h1>${n ? '<p>A senha provisória serviu só para esta etapa. Escolha 6 números que só você saiba.</p>' : acesso.botao()}<form data-f="login"><label for="cim">CIM</label><input id="cim" inputmode="numeric" autocomplete="username" required maxlength="8" value="${esc(V.cim || '')}"${n ? ' readonly' : ''}>${pin('pin', n ? 'PIN novo, 6 números' : 'PIN ou senha provisória', n ? 'new' : 'current')}${n ? pin('pin2', 'Repita o PIN', 'new') : ''}<button class="btn p w">${n ? 'Salvar e entrar' : 'Entrar'}</button></form>${n ? '<button class="btn w" data-a="novo">Voltar</button>' : '<p class="mut">Primeiro acesso? Use a senha provisória que a Loja informou. Esqueceu o PIN? Peça ao administrador para redefinir.</p>'}<button class="btn w" data-a="tamLogin">Aa Letras: ${TAM[tamanho()][0].toLowerCase()}</button></main>`;
@@ -294,8 +296,8 @@ $('#gav').addEventListener('click', (e) => { if (e.target.id == 'gav') menu(); }
 document.addEventListener('keydown', (e) => { if (e.key == 'Escape' && !$('#gav').hidden) { menu(); $('#bmenu').focus(); } });
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { const g = $('#gmin').value; $('#gmin').innerHTML = opt(quem(el.value), g == 'publica' ? 'Aprendiz' : g); ajusta(); }, gmin: ajusta, aga: ajusta };
 const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, TIPOS_SESSAO, CAMARA, abaixo, cota, saida, preco, ehAdm, texto, A, mini: [], rod: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
-let alertas, acesso;
-for (const m of [modGestao, modFinancas, modContas, modCaixa, modContatos, modAgenda, modEnquete, modVida, modIntersticio, modAniver, modLoja, modMensagens, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
+let alertas, acesso, tablet;
+for (const m of [modGestao, modFinancas, modContas, modCaixa, modContatos, modAgenda, modEnquete, modVida, modIntersticio, modAniver, modLoja, modTablet, modMensagens, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; if (x.ativo) tablet = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
 let usuario;
 db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);

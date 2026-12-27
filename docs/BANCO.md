@@ -24,6 +24,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `irmaos_privado`: irmao_id, telefone, cim, grau_desde
 - `intersticio`: irmao_id, grau, desde, referencia, qtd, presencas, sessoes, camara, meta_freq, meta_sessoes, meta_meses, detalhe (só o próprio irmão e o adm leem; gravação por `gravar_intersticio`)
 - `mensagens_push`: chave, ordem, titulo, texto, padrao_titulo, padrao_texto, variaveis, alterado_em, alterado_por
+- `tablets`: id, nome, ativo, criado_em, criado_por, usado_em (a chave fica em `app.tablet_chaves`, só o resumo)
 - `irmaos`: id, user_id, nome, aniv_dia, aniv_mes, adm, ativo, criado_em, grau, filiado, cargo, super_adm
 - `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por, rateio (partes da mesma garrafa)
 - `participacoes_privado`: participacao_id, restricao, pagador, veio_sessao, veio_agape, informado_em, pago_em, valor_pago, na_conta
@@ -54,6 +55,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `salvar_mensagem(p_chave, p_titulo, p_texto)`: texto nulo volta ao original; `testar_mensagem(p_chave)`: envia só a quem pediu
 - `importar_extrato`, `ligar_extrato`, `lancar_extrato`, `ignorar_extrato`, `pendencias_todas`: conciliação do OFX
 - `gravar_intersticio(p_ref date, p_itens jsonb)`: confere e grava o relatório do GOSC
+- `criar_tablet`, `desligar_tablet`: adm; `tablet_dados`, `tablet_consumir`: sem login, com a chave do aparelho e o PIN do irmão
 - `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
 - `contar_bebida(p_bebida uuid, p_contado integer)`
 - `encerrar_evento(p_evento uuid)`
