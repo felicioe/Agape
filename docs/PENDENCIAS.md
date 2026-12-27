@@ -2,7 +2,7 @@
 
 ## Próximas
 
-3. **Modo tablet** para a geladeira, sem deixar um adm logado no aparelho.
+- Leitura automática do extrato, direto do banco, quando houver um serviço adequado.
 
 ## Melhorias
 
