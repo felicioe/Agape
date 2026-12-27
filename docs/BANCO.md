@@ -16,7 +16,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `evento_compras`: id, evento_id, item, qtd_pessoa, unidade
 - `evento_despesas`: id, evento_id, descricao, valor, criado_em
 - `evento_trabalhos`: id, evento_id, titulo, autor, ordem, trabalho_id
-- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo, sessao_publica, descricao, convite_arquivo, tem_agape, conta_presenca, certificado
+- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo, sessao_publica, descricao, convite_arquivo, tem_agape, conta_presenca, certificado, camara
 - `faturas`: id, irmao_id, competencia, valor, vencimento, informado_em, pago_em, criado_em
 - `gestoes`: id, cargo, irmao_id, inicio, fim
 - `irmaos_privado`: irmao_id, telefone, cim, grau_desde
@@ -117,7 +117,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `agenda`: datas do GOSC e da Loja sem lista. Os eventos da Loja entram na tela a partir de `eventos`. `importar_agenda(p_origem, p_itens)` atualiza hora e local quando a mesma data e título já existem.
 - `agenda.compartilhar`: a data do GOSC aparece também na agenda da Loja, sem duplicar o registro. O adm marca ao incluir ou depois, com `compartilhar_agenda(p_id, p_sim)`. Incluir a mesma data de novo não desfaz a marca. `editar_agenda` corrige título, data, hora, local e a marca.
 - `agenda.evento_id`: liga a data a um evento com lista de confirmação (`vincular_agenda(p_id, p_evento)`; nulo desvincula). Com a lista aberta, a agenda mostra uma linha só, com dia, hora e local do evento. Vincular data do GOSC também a compartilha com a Loja.
-- `agenda.programa=true` marca as sessões semanais da Loja. `sessao`, `trabalho`, `instrucao` e `agape` em branco aparecem como "a definir"; o adm altera só esses campos direto na tabela.
+- `agenda.programa=true` marca as sessões semanais da Loja. `sessao_tipo`, `sessao_grau`, `camara`, `trabalho`, `instrucao` e `agape` em branco aparecem como "a definir"; o adm altera só esses campos direto na tabela.
 
 ## A Loja e nominata
 
@@ -128,3 +128,4 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `familiares`: esposa, filhos, pais e outros, só com dia e mês. `mostrar=false` some da lista e dos avisos; só o próprio irmão e os administradores veem. `irmaos_datas`: casamento, iniciação e Loja da iniciação.
 - O irmão altera a própria família; o adm, a de todos (RLS).
 - `app.datas_do_dia(data)` junta tudo para o aviso das 9h. O aviso não leva o nome dos filhos.
+- Tipos de sessão: Econômica, Magna, Administrativa, Branca (sempre pública, sem grau na tela) e Câmara de estudos. `Ordinária` é o nome antigo de Econômica. `camara`: nulo é a definir; `true` deixa os graus abaixo confirmarem presença, em câmara de estudos (`app.confere_grau`, `app.protege_grau`).
