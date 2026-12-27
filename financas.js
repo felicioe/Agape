@@ -92,7 +92,7 @@ export function modFinancas(X) {
     C: {
       pvis(el) { X.V.pvis = el.checked; }, quem(el) { X.V = { ...X.V, quem: el.value, cart: {} }; draw(); },
       async pagador(el) { ok(await db.from('participacoes_privado').update({ pagador: el.value }).eq('participacao_id', el.dataset.id)); await recarrega(); },
-      async veioA(el) { ok(await db.from('participacoes_privado').update({ veio_agape: el.checked }).eq('participacao_id', el.dataset.id)); X.T.priv[el.dataset.id].veio_agape = el.checked; },
+      async veioA(el) { try { await rpc('marcar_presenca_agape', { p_participacao: el.dataset.id, p_veio: el.checked }); } catch (e) { el.checked = !el.checked; throw e; } X.T.priv[el.dataset.id].veio_agape = el.checked; },
       bimg(el) { X.V.foto = null; if (el.value) $('#bprev').src = foto('pronta:' + el.value); },
       async bfoto(el) { const f = el.files[0]; if (!f) return; const u = URL.createObjectURL(f), i = new Image(); i.src = u; try { await i.decode(); } catch { return toast('Não foi possível abrir esta foto.'); } const k = Math.min(1, 700 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); X.V.foto = await new Promise((r) => c.toBlob(r, 'image/jpeg', .82)); $('#bi').value = ''; $('#bprev').src = u; },
     },
