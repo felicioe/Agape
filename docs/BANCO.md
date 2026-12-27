@@ -50,7 +50,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `estornar(p_lancamento uuid)`
 - `fechar_lista(p_evento uuid)`
 - `frequencia(p_ano integer)`
-- `gerar_codigo_acesso(p_irmao uuid)`
+- `redefinir_senha(p_irmao uuid)`, `senha_provisoria()`
 - `gerar_faturas(p_competencia date)`
 - `gravar_gestao(p_antigo date, p_inicio date, p_fim date, p_vm uuid, p_chanceler uuid, p_banquetes uuid)`
 - `incluir_irmao(p_evento uuid, p_irmao uuid, p_resposta text)`

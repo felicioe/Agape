@@ -11,7 +11,7 @@ Esta proposta reforça o acesso, as votações, a presença e o saldo inicial. A
 
 ## Testes funcionais
 
-- Entrar com PIN e biometria, criar acesso com código individual e confirmar a rejeição de código coletivo. Verificar cinco erros e o desbloqueio após o prazo.
+- Entrar com PIN e biometria, criar acesso com CIM e senha provisória e confirmar a troca obrigatória pelo PIN. Verificar cinco erros e o desbloqueio após o prazo.
 - Revogar uma sessão e verificar que o token anterior não lê dados do aplicativo. Testar também uma sessão nova e a saída do app.
 - Abrir enquete, votar, trocar voto e conferir que o resultado fica indisponível até o encerramento, inclusive para administradores. Verificar o resultado final e tentativas de alteração direta.
 - Marcar presença antes e depois da data, com administrador e irmão comum. Conferir também a presença da sessão e os certificados.
@@ -21,7 +21,7 @@ Esta proposta reforça o acesso, as votações, a presença e o saldo inicial. A
 
 ## Publicação
 
-Após aprovação da homologação, aplicar a migração, publicar as funções e só então publicar a interface. Planejar uma janela de manutenção para evitar incompatibilidade entre versões. Solicitar códigos individuais novos a quem ainda não concluiu o primeiro acesso com senha coletiva.
+Após aprovação da homologação, aplicar a migração, publicar as funções e só então publicar a interface. Planejar uma janela de manutenção para evitar incompatibilidade entre versões.
 
 Se houver falha, interromper a publicação da interface, registrar o erro e preparar uma migração corretiva validada. Não reverter a segurança desativando RLS. Para incidentes de dados, seguir o procedimento de restauração previamente testado.
 

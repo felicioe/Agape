@@ -27,9 +27,9 @@ Deno.serve(async (req) => {
     const cim = String(b.cim ?? '').trim(), pin = String(b.pin ?? ''), codigo = String(b.codigo ?? '').trim();
     const novo = b.acao === 'criar';
     if (!/^\d{1,8}$/.test(cim) || !/^\d{6}$/.test(pin)) return out({ erro: 'Informe o CIM e o PIN de 6 dígitos.' }, 400);
-    if (novo && !/^[0-9A-F]{10}$/i.test(codigo)) return out({ erro: 'Informe o código individual de 10 caracteres.' }, 400);
+    if (novo && !/^\d{6}$/.test(codigo)) return out({ erro: 'Comece pelo CIM e a senha provisória.' }, 400);
     if (novo && (fraco(pin) || pin === codigo)) return out({ erro: 'Escolha um PIN menos previsível.' }, 400);
-    const errado = novo ? 'CIM ou código incorreto.' : 'CIM ou PIN incorreto.';
+    const errado = novo ? 'CIM ou senha provisória incorretos.' : 'CIM ou PIN incorreto.';
 
     const { data: a, error } = await srv.rpc('acesso_tentar', { p_cim: cim });
     if (error) throw error;
@@ -46,8 +46,11 @@ Deno.serve(async (req) => {
         : await srv.auth.admin.createUser({ email: email(a.irmao), password, email_confirm: true });
       if (r.error) throw r.error;
       a.usuario = r.data.user!.id;
-    } else if (!a.usuario || a.pendente) {
-      return out({ erro: errado }, 401);
+    } else if (a.pendente || !a.usuario) {
+      // só a senha provisória vale aqui, e ela não entra: leva à criação do PIN
+      const { data: inicial, error: e5 } = await srv.rpc('acesso_confere_codigo', { p_irmao: a.irmao, p_codigo: pin });
+      if (e5) throw e5;
+      return inicial ? out({ trocar: true }) : out({ erro: errado }, 401);
     }
 
     if (novo) { const { error: e2 } = await srv.rpc('acesso_concluir', { p_irmao: a.irmao, p_usuario: a.usuario }); if (e2) throw e2; }

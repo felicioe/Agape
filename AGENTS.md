@@ -78,3 +78,5 @@ Sirva a pasta com `python3 -m http.server` e abra `http://localhost:8000`. **O a
 O que falta fazer está em `docs/PENDENCIAS.md`.
 
 **Cache:** o GitHub Pages guarda arquivos por 10 minutos. O `sw.js` revalida tudo a cada abertura. O estilo da animação de abertura fica dentro do `index.html`, para nunca aparecer sem formatação. Ao mudar `estilo.css` ou `app.js`, aumente o `?v=` no `index.html`.
+
+**Decisão do dono do app:** o primeiro acesso é por CIM + senha provisória única, com troca obrigatória pelo PIN, inclusive para administradores. Não trocar por código individual sem o pedido dele. O valor fica só no banco (`app.segredo.provisoria`).
