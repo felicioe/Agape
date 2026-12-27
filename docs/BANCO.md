@@ -95,7 +95,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 
 - `app.push`: uma linha com o token interno, o endereço da função e as chaves VAPID. Só o banco lê. A função `avisos` gerou as chaves na primeira chamada (`tipo: preparar`).
 - `app.avisos`: um registro por evento, irmão e tipo (`abertura`, `prazo`). Garante um envio só de cada.
-- Ao passar de `rascunho` para `aberto`, o gatilho `avisa_abertura` chama a função `avisos` por `pg_net`. O `pg_cron` roda `app.avisa_prazos()` todo dia às 10h de São Paulo.
+- Ao passar de `rascunho` para `aberto`, o gatilho `avisa_abertura` chama a função `avisos` por `pg_net`. O `pg_cron` roda `app.avisa_prazos()` todo dia às 10h de São Paulo e `app.avisa_aniversarios()` às 9h (`app.avisos_dia` evita repetição).
 - `avisos_pegar` escolhe os destinos: irmão ativo, com alerta ligado e sem resposta no evento.
 - `push_ligar`, `push_testar` e `push_chave` são chamadas pelo app. Só aceitam endereços dos serviços de push da Google, Apple, Mozilla e Microsoft.
 

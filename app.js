@@ -216,7 +216,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && eu
 
 async function entrar(sessao) {
   if (!sessao) { eu = null; T = {}; fundo = null; V = { m: 'irmao', s: 'home' }; return login(); }
-  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); abreEvento(new URLSearchParams(location.search).get('evento')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
+  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(alertas.sugere).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); abreEvento(new URLSearchParams(location.search).get('evento')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
 }
 // Toque no alerta: abre direto o evento.
 function abreEvento(id) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); }
