@@ -31,7 +31,7 @@ export function modVida(X) {
       async votar(b) { await rpc('votar', { p_opcao: b.id }); await recarrega(); toast('Voto registrado.'); },
       async nota(b) { await rpc('avaliar', { p_evento: X.V.id, p_nota: +b.n }); X.V = { m: 'irmao', s: 'home' }; await recarrega(1); toast('Obrigado pela avaliação.'); },
       fimVot(b) { ask('Encerrar a votação agora?', 'Encerrar', () => faz(async () => { ok(await db.from('votacoes').update({ aberta: false }).eq('id', b.id)); await recarrega(); })); },
-      usarOpcao(b) { const o = X.T.ops.find((x) => x.id == b.id); X.V = { m: 'adm', s: 'form', id: null, pre: { nome: o.nome, cardapio: o.pratos } }; X.draw(1); },
+      usarOpcao(b) { const o = X.T.ops.find((x) => x.id == b.id); X.V = { m: 'adm', s: 'form', id: null, ok: 1, pre: { nome: o.nome, cardapio: o.pratos } }; X.draw(1); },
     },
     F: { async vot() { const o = linhas($('#vo').value).map((l, i) => { const [n, ...p] = l.split(':'); return { nome: n.trim(), pratos: p.join(':').split(',').map((x) => x.trim()).filter(Boolean), ordem: i }; }).filter((x) => x.nome); if (o.length < 2) return toast('Informe pelo menos duas opções.'); const { id } = ok(await db.from('votacoes').insert({ titulo: $('#vt').value.trim(), ate: $('#vd').value }).select('id').single()); ok(await db.from('votacao_opcoes').insert(o.map((x) => ({ ...x, votacao_id: id })))); X.V = { m: 'adm', s: 'votacoes' }; await recarrega(1); toast('Votação aberta.'); } },
     C: {},
