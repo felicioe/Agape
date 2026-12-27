@@ -27,10 +27,12 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | `gestao.js` | gestões, assinaturas, presença, certificados, trabalhos, visitantes |
 | `financas.js` | geladeira, conta corrente, faturas, Pix, pagamentos, caixa |
 | `vida.js` | votação, avaliação, frequência, aniversariantes, relatórios |
+| `acesso.js` | senha inicial comum e entrada com Face ID ou digital |
 | `alertas.js` | ligar, desligar e testar os alertas do celular |
 | `arte.js` | desenho do convite e do certificado; saída em PDF, JPG e PNG |
 | `converte.js` | DOCX, ODT, RTF, TXT e foto para PDF; limpeza da assinatura |
 | `supabase/functions/acesso` | login por CIM + PIN |
+| `supabase/functions/biometria` | cadastro e verificação das passkeys |
 | `supabase/functions/avisos` | envia os alertas do celular (Web Push) |
 | `docs/BANCO.md` | tabelas, funções e buckets |
 

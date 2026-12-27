@@ -98,3 +98,11 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - Ao passar de `rascunho` para `aberto`, o gatilho `avisa_abertura` chama a função `avisos` por `pg_net`. O `pg_cron` roda `app.avisa_prazos()` todo dia às 10h de São Paulo.
 - `avisos_pegar` escolhe os destinos: irmão ativo, com alerta ligado e sem resposta no evento.
 - `push_ligar`, `push_testar` e `push_chave` são chamadas pelo app. Só aceitam endereços dos serviços de push da Google, Apple, Mozilla e Microsoft.
+
+## Senha inicial e biometria
+
+- `liberar_senha_inicial(p_senha)`: o adm libera uma senha comum por 7 dias, só para quem tem CIM e nunca entrou. Administradores ficam de fora e usam código individual. A função `acesso` não abre sessão com ela: devolve `trocar` e o app exige criar o PIN.
+- `app.chaves` e `app.desafios`: passkeys (só a chave pública) e desafios de 5 minutos, de uso único. Só a função `biometria` acessa, por `service_role`.
+- Usar um código novo apaga sessões, biometrias e alertas antigos do irmão.
+- As passkeys valem para o domínio do site. Se o endereço mudar, cada irmão precisa ativar de novo.
+

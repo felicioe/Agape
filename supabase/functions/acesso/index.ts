@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     const cim = String(b.cim ?? '').trim(), pin = String(b.pin ?? ''), codigo = String(b.codigo ?? '').trim();
     const novo = b.acao === 'criar';
     if (!/^\d{1,8}$/.test(cim) || !/^\d{6}$/.test(pin)) return out({ erro: 'Informe o CIM e o PIN de 6 dígitos.' }, 400);
-    if (novo && fraco(pin)) return out({ erro: 'Escolha um PIN menos previsível.' }, 400);
+    if (novo && (fraco(pin) || pin === codigo)) return out({ erro: 'Escolha um PIN menos previsível.' }, 400);
     const errado = novo ? 'CIM ou código incorreto.' : 'CIM ou PIN incorreto.';
 
     const { data: a, error } = await srv.rpc('acesso_tentar', { p_cim: cim });
@@ -42,7 +42,12 @@ Deno.serve(async (req) => {
         : await srv.auth.admin.createUser({ email: email(a.irmao), password, email_confirm: true });
       if (r.error) throw r.error;
       a.usuario = r.data.user!.id;
-    } else if (!a.usuario) return out({ erro: errado }, 401);
+    } else if (!a.usuario) {
+      // senha inicial correta: não entra, só leva à criação do PIN
+      const { data: inicial, error: e5 } = await srv.rpc('acesso_confere_codigo', { p_irmao: a.irmao, p_codigo: pin });
+      if (e5) throw e5;
+      return inicial ? out({ trocar: true }) : out({ erro: errado }, 401);
+    }
 
     if (novo) { const { error: e2 } = await srv.rpc('acesso_concluir', { p_irmao: a.irmao, p_usuario: a.usuario }); if (e2) throw e2; }
     const { data: s, error: e3 } = await createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, opt).auth.signInWithPassword({ email: email(a.irmao), password });
