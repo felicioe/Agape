@@ -24,7 +24,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por
 - `participacoes_privado`: participacao_id, restricao, pagador, veio_sessao, veio_agape, informado_em, pago_em, valor_pago, na_conta
 - `participacoes`: id, evento_id, irmao_id, visitante_id, convidado_nome, convidado_grau, convidado_loja, anfitriao_id, resposta, criado_em
-- `push_inscricoes`: id, irmao_id, endpoint, p256dh, auth, criado_em
+- `push_inscricoes`: id, irmao_id, endpoint, p256dh, auth, criado_em, teste_em
 - `trabalhos`: id, irmao_id, titulo, grau, arquivo, apresentado_em, criado_em
 - `visitante_anfitrioes`: visitante_id, irmao_id
 - `visitantes`: id, nome, grau, loja, autorizou_em
@@ -90,3 +90,11 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 | `assinaturas` | cada um grava só a própria; adm e Chanceler leem | `<irmao_id>.png` |
 | `convites` | irmãos leem, adm grava | convites recebidos, em JPG ou PDF |
 | `trabalhos` | autor e adm | `<irmao_id>/<trabalho_id>.pdf` |
+
+## Alertas no celular
+
+- `app.push`: uma linha com o token interno, o endereço da função e as chaves VAPID. Só o banco lê. A função `avisos` gerou as chaves na primeira chamada (`tipo: preparar`).
+- `app.avisos`: um registro por evento, irmão e tipo (`abertura`, `prazo`). Garante um envio só de cada.
+- Ao passar de `rascunho` para `aberto`, o gatilho `avisa_abertura` chama a função `avisos` por `pg_net`. O `pg_cron` roda `app.avisa_prazos()` todo dia às 10h de São Paulo.
+- `avisos_pegar` escolhe os destinos: irmão ativo, com alerta ligado e sem resposta no evento.
+- `push_ligar`, `push_testar` e `push_chave` são chamadas pelo app. Só aceitam endereços dos serviços de push da Google, Apple, Mozilla e Microsoft.

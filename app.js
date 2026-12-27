@@ -3,6 +3,7 @@ import { arte, blob, emPDF } from './arte.js';
 import { modGestao } from './gestao.js';
 import { modFinancas } from './financas.js';
 import { modVida } from './vida.js';
+import { modAlertas } from './alertas.js';
 
 const db = window.supabase.createClient(URL_BANCO, CHAVE);
 const $ = (s) => document.querySelector(s), app = $('#app');
@@ -155,7 +156,7 @@ const link = () => location.origin + location.pathname, ass = (d) => (vm(d) ? `\
 /* ---------- ações ---------- */
 const A = {
   novo() { V.novo = !V.novo; login(); },
-  async sair() { await db.auth.signOut({ scope: 'local' }); },
+  async sair() { await alertas.desliga().catch(console.error); await db.auth.signOut({ scope: 'local' }); },
   visao(b) { V = { m: b.m, s: b.m != 'adm' ? 'home' : eu.adm ? 'eventos' : 'certs' }; draw(1); recarrega().catch((e) => toast(erro(e))); },
   ham(b, el) { el.setAttribute('aria-expanded', $('.side').classList.toggle('open')); },
   async ir(b) { $('#toast').hidden = true; V = { m: V.m, s: b.s, id: b.id || null, k: b.k || null }; draw(1); if (V.m == 'irmao' && b.s == 'ev') rpc('ver_evento', { p_evento: b.id }).catch(console.error); if (CAR[b.s] || ['home', 'ev', 'eventos', 'evd'].includes(b.s)) await recarrega(); if (b.s == 'cfg') { const f = await moldura(); if ($('#mst')) $('#mst').textContent = f ? 'Moldura já enviada. Uma nova substitui a atual.' : 'Nenhuma moldura enviada.'; } },
@@ -164,7 +165,7 @@ const A = {
   qualConv(b) { V.loja = !!b.k; draw(); }, muda() { V.muda = 1; draw(); },
   async responder(b) { const f = async () => { await rpc('responder', { p_evento: V.id, p_resposta: b.r }); V.muda = 0; await recarrega(1); toast(b.r == 'N' ? 'Resposta registrada: não vai.' : 'Presença confirmada: ' + BG[b.r] + '.'); }; if (b.r == 'N' && T.part.some((p) => p.evento_id == V.id && p.anfitriao_id == eu.id)) return ask('Seus convidados também saem da lista. Confirma?', 'Sim, não vou', () => faz(f)); await f(); },
   retirar(b) { ask('Retirar este convidado da lista?', 'Retirar', () => faz(async () => { await rpc('retirar_convidado', { p_participacao: b.id }); await recarrega(); })); },
-  abrir() { ask('Abrir a lista para todos os irmãos?', 'Abrir lista', () => faz(async () => { await rpc('abrir_evento', { p_evento: V.id }); await recarrega(); toast('Lista aberta.'); })); },
+  abrir() { ask('Abrir a lista para todos os irmãos? Quem ligou os alertas será avisado no celular.', 'Abrir lista', () => faz(async () => { await rpc('abrir_evento', { p_evento: V.id }); await recarrega(); toast('Lista aberta.'); })); },
   async copiar(b) { const t = texto[b.k](ev(V.id)); try { await navigator.clipboard.writeText(t); toast('Copiado. Agora é só colar no WhatsApp.'); } catch { ask(t, 'Entendi', () => {}); } },
   codigo(b) { const i = pe(b.id); ask(`Gerar código para Ir∴ ${i.nome}?${i.user_id ? ' Com ele, o PIN atual pode ser trocado.' : ''}`, 'Gerar código', () => faz(async () => { const c = await rpc('gerar_codigo_acesso', { p_irmao: b.id }); V = { m: 'adm', s: 'cod', id: b.id, cod: c }; draw(1); })); },
   async enviar(b) { const f = new File([arqs[b.t]], `${nomeArq}.${b.t}`, { type: arqs[b.t].type }); try { await navigator.share({ files: [f] }); await X.aposEnviar?.(); } catch (e) { if (e.name != 'AbortError') toast('Não foi possível abrir o compartilhamento. Use Baixar.'); } },
@@ -213,12 +214,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && eu
 
 async function entrar(sessao) {
   if (!sessao) { eu = null; T = {}; fundo = null; V = { m: 'irmao', s: 'home' }; return login(); }
-  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
+  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); alertas.confere().then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); abreEvento(new URLSearchParams(location.search).get('evento')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
 }
+// Toque no alerta: abre direto o evento.
+function abreEvento(id) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); }
+navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.evento && eu && !$('#dlg').open) faz(async () => { V = { m: 'irmao', s: 'home' }; await recarrega(); abreEvento(e.data.evento); }); });
 A.tentar = () => location.reload();
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { $('#gbox').hidden = !el.value || GR.includes(el.value); $('#gmin').innerHTML = opt(quem(el.value), 'Aprendiz'); } };
 const X = { db, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, cota, saida, preco, ehAdm, texto, casa: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
-for (const m of [modGestao, modFinancas, modVida]) { const x = m(X); Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
+let alertas;
+for (const m of [modGestao, modFinancas, modVida, modAlertas]) { const x = m(X); if (x.confere) alertas = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
 let usuario;
 db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
