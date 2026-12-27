@@ -154,7 +154,7 @@ const TAM = { normal: ['Normal', 'Tudo na mesma tela'], grande: ['Grande', 'Íco
 const tamanho = () => { try { const t = localStorage.getItem('tam'); return TAM[t] ? t : 'normal'; } catch { return document.documentElement.dataset.tam || 'normal'; } };
 const poeTamanho = (t) => { document.documentElement.dataset.tam = t; try { localStorage.setItem('tam', t); } catch { /* sem armazenamento */ } };
 document.documentElement.dataset.tam = tamanho();
-const NAV = [['home', 'casa', 'Início'], ['agenda', 'cal', 'Agenda', ['ev', 'conv']], ['contatos', 'gente', 'Contatos', ['mctt']], ['gel', 'copo', 'Geladeira'], ['pagar', 'pix', 'Pagar', ['pix']], ['enqs', 'voto', 'Enquetes', ['vot']]];
+const NAV = [['home', 'casa', 'Início'], ['listas', 'lista', 'Listas', ['ev', 'conv']], ['gel', 'copo', 'Geladeira', ['dividir']], ['agenda', 'cal', 'Agenda'], ['contatos', 'gente', 'Contatos', ['mctt']], ['pagar', 'pix', 'Pagar', ['pix']]];
 // Submenu fixo no rodapé: ajustes do aparelho, em botões menores.
 const rodape = () => `<div class="rod" role="group" aria-label="Ajustes">${[...X.rod.map((f) => f()), instalado() ? null : { i: 'cel', t: 'Instalar', n: 'Como instalar', a: 'data-a="instalar"' }, { i: 'letra', t: 'Letras', n: 'Tamanho das letras', a: 'data-a="ir" data-s="tam"' }].filter(Boolean).map((x) => `<button ${x.a} aria-label="${x.n}">${I(x.i)}${x.t}${x.on == null ? '' : `<i class="${x.on ? 'on' : ''}"></i>`}</button>`).join('')}</div>`;
 // Menu retrátil: em cima, a visão (irmão, adm, super adm); embaixo, o menu do administrador. Fecha ao escolher.
