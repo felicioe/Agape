@@ -14,7 +14,7 @@ export async function arte(d){
  const cabe=(t,b,s,L)=>{while(s>7&&lg(t,b,s)>L)s-=.5;return s},az='#1f4e79';
  if(d.tipo=='cert'){
   ce('Certificado de Presença',AW/2,186,1,25,az);
-  const pal=[];[['Certificamos que o',0],['Ir∴ '+d.nome,1],[`, ${d.grau}, da ${d.loja}, participou da Sessão de ${d.sessao} realizada por esta Loja em ${dl(d.data)}, no Oriente de Camboriú, Santa Catarina.`,0]].forEach(([t,b])=>t.split(/\s+/).filter(Boolean).forEach(p=>/^[,.]/.test(p)&&pal.length?pal.at(-1).push([p,b]):pal.push([[p,b]])));
+  const pal=[];[['Certificamos que o',0],['Ir∴ '+d.nome,1],[`, ${d.grau}, da ${d.loja}, participou da ${d.sessao} realizada por esta Loja em ${dl(d.data)}, no Oriente de Camboriú, Santa Catarina.`,0]].forEach(([t,b])=>t.split(/\s+/).filter(Boolean).forEach(p=>/^[,.]/.test(p)&&pal.length?pal.at(-1).push([p,b]):pal.push([[p,b]])));
   const L=453,q=s=>{const e=lg(' ',0,s),l=[[]];let x=0;for(const p of pal){const w=p.reduce((a,[t,b])=>a+lg(t,b,s),0);if(x&&x+e+w>L){l.push([]);x=0}l.at(-1).push({p,w});x+=(x?e:0)+w}return{e,l}};
   let s=14,o=q(s);while(o.l.length>4&&s>10)o=q(s-=.5);let y=214;
   o.l.forEach((l,i)=>{const u=i==o.l.length-1||l.length<2,v=u?o.e:(L-l.reduce((a,w)=>a+w.w,0))/(l.length-1);let x=71;for(const{p,w}of l){let z=x;for(const[t,b]of p){es(t,z,y,b,s);z+=lg(t,b,s)}x+=w+v}y+=s*1.35});
@@ -22,7 +22,7 @@ export async function arte(d){
   if(d.modelo)ce('Demonstração, sem validade',AW/2,322,1,11,'#a8261c');
  }else{const e=d.e,ss=e.sessao;
   ce('Convite',AW/2,184,1,25,az);const vn=d.vm,tx=`O Venerável Mestre${vn?' Ir∴ '+vn:''}, da A∴R∴L∴S∴ Cavaleiros de Adonhiram nº 204, convida para ${ss?'a':'o encontro'}`;ce(tx,AW/2,202,0,cabe(tx,0,12,453));
-  const t1=ss?'Sessão de '+ss.grau:e.nome;ce(t1,AW/2,221,1,cabe(t1,1,18,453));ce(`${DL(e.data)} de ${e.data.slice(0,4)}, às ${hh(ss?ss.hora:e.hora)}`,AW/2,237,1,13);const lo=ss?ss.local||'Templo da Loja':e.local;if(lo)ce(lo,AW/2,250,0,cabe(lo,0,11,453));
+  const t1=ss?ss.titulo:e.nome;ce(t1,AW/2,221,1,cabe(t1,1,18,453));ce(`${DL(e.data)} de ${e.data.slice(0,4)}, às ${hh(ss?ss.hora:e.hora)}`,AW/2,237,1,13);const lo=ss?ss.local||'Templo da Loja':e.local;if(lo)ce(lo,AW/2,250,0,cabe(lo,0,11,453));
   const col=(h,l,x,L)=>{if(!l.length)return;let s=11,f;const m=s=>l.map(([t,a])=>[...qb(t,0,s,L).map(z=>[z,'#000']),...(a?qb(a,0,s*.9,L).map(z=>[z,'#4d5a6e']):[])]);f=m(s);while(f.flat().length*s*1.2+f.length*2>98&&s>8)f=m(s-=.5);
    es(h,x,272,1,12,az);let y=272+s*1.35+1,k=0;for(const it of f){if(y+(it.length-1)*s*1.2>374&&k){es(`e mais ${f.length-k}`,x,Math.min(y,380),0,s);break}for(const[z,q]of it){es(z,x,y,0,s,q);y+=s*1.2}y+=2;k++}};
   const esq=ss?(e.ordc?e.ord.map(o=>[o]):[]):e.menu.map(o=>[o]);col(ss?'Ordem do dia':'Cardápio',esq,71,176);col('Apresentação de trabalhos',ss?e.trab:[],350,174);

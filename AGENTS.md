@@ -42,6 +42,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 ## Regras de negócio
 
 - **S** = sessão, **A** = ágape, **S + A** = os dois, **N** = não vai. Só quem tem **A** entra em vagas, compras e pagamento.
+- Tipos: sessão de Aprendiz, Companheiro ou Mestre (`Ordinária`), `Magna`, `Administrativa`, `Câmara de estudos` ou evento sem sessão (`sessao_grau` nulo). `sessao_grau` é sempre o **grau mínimo**.
 - Irmão com grau abaixo do da sessão só marca **A**. Vale também para convidados. Quem não é maçom só marca **A**.
 - Os irmãos veem apenas "Sem resposta". Só o adm vê quem visualizou e não decidiu, para não constranger.
 - Cobrança fixa, rateada ou gratuita. No rateio, a cota sai no fechamento da lista e não muda depois.

@@ -87,3 +87,6 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding
 .cg{text-align:center;padding:60px 20px}
 [hidden]{display:none!important}
 .pic,.thumb{grid-template:100%/100%}
+/* iPhone: campos de data e hora não podem passar da largura da tela */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
