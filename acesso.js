@@ -9,7 +9,7 @@ export function modAcesso(X) {
   const cancelou = (e) => e.name == 'NotAllowedError' || e.name == 'AbortError';
   const biometria = async () => { try { tem = !!window.PublicKeyCredential && (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); on = tem && !!le() && (await rpc('minha_biometria', { p_id: le() })); } catch (e) { console.error(e); } };
 
-  X.mini.push(() => (tem ? { i: 'rosto', t: 'Face ID ou digital', s: on ? 'Ativado' : 'Desativado', a: `data-a="${on ? 'biotira' : 'bioliga'}"` } : null));
+  X.rod.push(() => (tem ? { i: 'rosto', t: /iPhone|iPad|Mac/.test(navigator.userAgent) ? 'Face ID' : 'Digital', n: 'Face ID ou digital ' + (on ? 'ativado' : 'desativado'), on: !!on, a: `data-a="${on ? 'biotira' : 'bioliga'}"` } : null));
   X.texto.inicial = () => `Meus irmãos, o app Ágapes 204 está liberado.\n\n1. Abra ${location.origin + location.pathname}\n2. iPhone: no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Android: no Chrome, toque nos três pontos e em "Instalar app".\n3. Abra pelo ícone novo. Informe o seu CIM e a senha provisória *${X.T.prov}*\n4. Crie o seu PIN de 6 números. A provisória deixa de valer para você.\n5. Se quiser, ative o Face ID ou a digital, e os alertas.\n\nTFA∴`;
   return {
     biometria,
