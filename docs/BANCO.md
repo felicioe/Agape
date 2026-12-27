@@ -8,7 +8,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `avaliacoes_feitas`: evento_id, irmao_id
 - `avaliacoes_notas`: id, evento_id, nota
 - `bebidas_custo`: bebida_id, custo
-- `bebidas`: id, nome, volume, preco, estoque, minimo, foto_path, ativa
+- `bebidas`: id, nome, volume, preco, estoque, minimo, foto_path, ativa, divisivel
 - `caixa`: id, data, descricao, valor, categoria, evento_id, fatura_id, criado_em, criado_por
 - `certificados`: participacao_id, enviado_em, enviado_por
 - `configuracao`: id, nome_loja, pix_chave, pix_nome, pix_cidade, dia_vencimento
@@ -21,7 +21,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `gestoes`: id, cargo, irmao_id, inicio, fim
 - `irmaos_privado`: irmao_id, telefone, cim, grau_desde
 - `irmaos`: id, user_id, nome, aniv_dia, aniv_mes, adm, ativo, criado_em, grau, filiado, cargo, super_adm
-- `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por
+- `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por, rateio (partes da mesma garrafa)
 - `participacoes_privado`: participacao_id, restricao, pagador, veio_sessao, veio_agape, informado_em, pago_em, valor_pago, na_conta
 - `participacoes`: id, evento_id, irmao_id, visitante_id, convidado_nome, convidado_grau, convidado_loja, anfitriao_id, resposta, criado_em
 - `push_inscricoes`: id, irmao_id, endpoint, p256dh, auth, criado_em, teste_em
@@ -44,6 +44,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `avaliar(p_evento uuid, p_nota integer)`
 - `baixar_fatura(p_fatura uuid)`
 - `baixar_participacoes(p_ids uuid[])`
+- `dividir_bebida(p_bebida uuid, p_irmaos uuid[])`: divide uma unidade; `estornar` em uma parte desfaz todas
 - `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
 - `contar_bebida(p_bebida uuid, p_contado integer)`
 - `encerrar_evento(p_evento uuid)`
