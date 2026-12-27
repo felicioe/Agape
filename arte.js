@@ -17,7 +17,7 @@ export async function arte(d){
  const cabe=(t,b,s,L)=>{while(s>7&&lg(t,b,s)>L)s-=.5;return s},az='#1f4e79';
  if(d.tipo=='cert'){
   ce('Certificado de Presença',AW/2,186,1,25,az);
-  const pal=[];[['Certificamos que o',0],['Ir∴ '+d.nome,1],[`, ${d.grau}, da ${d.loja}, participou da ${d.sessao} realizada por esta Loja em ${dl(d.data)}, no Oriente de Camboriú, Santa Catarina.`,0]].forEach(([t,b])=>t.split(/\s+/).filter(Boolean).forEach(p=>/^[,.]/.test(p)&&pal.length?pal.at(-1).push([p,b]):pal.push([[p,b]])));
+  const pal=[];[['Certificamos que o',0],['Ir∴ '+d.nome,1],[`, ${d.grau}${d.loja?', da '+d.loja:''}, participou ${d.externo?`do evento ${d.externo.nome}, realizado em ${dl(d.data)}${d.externo.local?', em '+d.externo.local:''}`:`da ${d.sessao} realizada por esta Loja em ${dl(d.data)}, no Oriente de Camboriú, Santa Catarina`}.`,0]].forEach(([t,b])=>t.split(/\s+/).filter(Boolean).forEach(p=>/^[,.]/.test(p)&&pal.length?pal.at(-1).push([p,b]):pal.push([[p,b]])));
   const L=453,q=s=>{const e=lg(' ',0,s),l=[[]];let x=0;for(const p of pal){const w=p.reduce((a,[t,b])=>a+lg(t,b,s),0);if(x&&x+e+w>L){l.push([]);x=0}l.at(-1).push({p,w});x+=(x?e:0)+w}return{e,l}};
   let s=14,o=q(s);while(o.l.length>4&&s>10)o=q(s-=.5);let y=214;
   o.l.forEach((l,i)=>{const u=i==o.l.length-1||l.length<2,v=u?o.e:(L-l.reduce((a,w)=>a+w.w,0))/(l.length-1);let x=71;for(const{p,w}of l){let z=x;for(const[t,b]of p){es(t,z,y,b,s);z+=lg(t,b,s)}x+=w+v}y+=s*1.35});
