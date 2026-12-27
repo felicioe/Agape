@@ -18,7 +18,7 @@ export function modAniver(X) {
   const familia = () => {
     const i = pe(de()), x = X.T.datas.find((y) => y.irmao_id == i.id) || {}, l = X.T.fams.filter((f) => f.irmao_id == i.id).sort((a, b) => Object.keys(TIPOS).indexOf(a.tipo) - Object.keys(TIPOS).indexOf(b.tipo)), adm = X.V.m == 'adm', id = adm ? ` data-id="${i.id}"` : '';
     return `${voltar(adm ? 'acessos' : 'aniv')}<h1>${adm ? 'Família e datas' : 'Minha família'}</h1><p>Ir∴ ${esc(i.nome)}</p><div class="rowb"><button class="btn p" data-a="ir" data-s="fform"${id}>${I('mais')}Incluir familiar</button></div>${l.map((f) => `<div class="li"><div><b>${esc(f.nome)}</b><br><span class="sm mut">${TIPOS[f.tipo]}, ${f.dia ? `${d2(f.dia)}/${d2(f.mes)}` : 'sem data'}</span>${f.mostrar && f.dia ? '' : ' <span class="tag">Não aparece</span>'}</div><button class="btn s" data-a="ir" data-s="fform"${id} data-k="${f.id}">Editar</button></div>`).join('') || '<p>Nenhum familiar incluído.</p>'}
-    <h2>Datas do irmão</h2><form data-f="datas"><label for="dc">Casamento</label><input id="dc" type="date" max="${hoje()}" value="${x.casamento || ''}"><label for="di">Iniciação</label><input id="di" type="date" max="${hoje()}" value="${x.iniciacao || ''}"><label for="dl">Loja da iniciação</label><input id="dl" maxlength="80" value="${esc(x.loja_iniciacao || '')}"><button class="btn p w">Salvar datas</button></form><p class="sm mut">Os irmãos veem os nomes e o dia e mês de quem está marcado para aparecer. Os avisos do celular não mostram o nome dos filhos.</p>`;
+    <h2>Datas do irmão</h2><form data-f="datas"><label for="dc">Casamento</label><input id="dc" type="date" max="${hoje()}" value="${x.casamento || ''}"><label for="di">Iniciação</label><input id="di" type="date" max="${hoje()}" value="${x.iniciacao || ''}"><label for="dl">Loja da iniciação</label><input id="dl" maxlength="80" value="${esc(x.loja_iniciacao || '')}">${[['del', 'Elevação', x.elevacao], ['dex', 'Exaltação', x.exaltacao], ['dinst', 'Instalação', x.instalacao]].map(([i, t, v]) => `<label for="${i}">${t}</label><input id="${i}" type="date" max="${hoje()}" value="${v || ''}">`).join('')}<button class="btn p w">Salvar datas</button></form><p class="sm mut">Os irmãos veem os nomes e o dia e mês de quem está marcado para aparecer. Os avisos do celular não mostram o nome dos filhos.</p>`;
   };
   const form = () => {
     const f = X.T.fams.find((y) => y.id == X.V.k) || { nome: '', tipo: 'filho', mostrar: true };
@@ -47,7 +47,7 @@ export function modAniver(X) {
         const v = { nome: $('#fn').value.trim(), tipo: $('#ft').value, dia: m ? +m[1] : null, mes: m ? +m[2] : null, mostrar: $('#fm').checked };
         ok(await (X.V.k ? db.from('familiares').update(v).eq('id', X.V.k) : db.from('familiares').insert({ ...v, irmao_id: de() }))); await fim('Familiar salvo.');
       },
-      async datas() { ok(await db.from('irmaos_datas').upsert({ irmao_id: de(), casamento: $('#dc').value || null, iniciacao: $('#di').value || null, loja_iniciacao: $('#dl').value.trim() || null })); await recarrega(); toast('Datas salvas.'); },
+      async datas() { ok(await db.from('irmaos_datas').upsert({ irmao_id: de(), casamento: $('#dc').value || null, iniciacao: $('#di').value || null, elevacao: $('#del').value || null, exaltacao: $('#dex').value || null, instalacao: $('#dinst').value || null, loja_iniciacao: $('#dl').value.trim() || null })); await recarrega(); toast('Datas salvas.'); },
     },
   };
 }
