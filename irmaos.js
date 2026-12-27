@@ -24,13 +24,14 @@ export function modIrmaos(X) {
         <form data-f="salvarIrmao">
         ${campo('irNome', 'Nome completo', i?.nome, 'required maxlength="120"')}
         ${campo('irCim', 'CIM', ficha?.cim && i ? ficha.cim : '', 'required inputmode="numeric" maxlength="8" pattern="[0-9]{1,8}"')}
-        <label for="irGrau">Grau atual</label><select id="irGrau" required>${opt([['', 'Selecione'], ...GR.slice(0, 4).map(g => [g, g])], i?.grau || '')}</select>
+        <label for="irGrau">Grau atual</label><select id="irGrau" data-c="grauCadastro" required>${opt([['', 'Selecione'], ...GR.slice(0, 4).map(g => [g, g])], i?.grau || '')}</select>
+        <label for="irDataGrau">Data de entrada no grau, se conhecida</label><input id="irDataGrau" type="date" max="${esc(X.hoje())}" value="${esc(i ? ficha?.grau_desde : '')}">
         <label class="chk"><input id="irFiliado" type="checkbox"${i?.filiado ? ' checked' : ''}>Filiado à Loja</label>
         <label class="chk"><input id="irAtivo" type="checkbox"${!i || i.ativo ? ' checked' : ''}>Ativo</label>
         <div class="g2">${campo('irDia', 'Dia do aniversário', i?.aniv_dia, 'type="number" min="1" max="31"')}${campo('irMes', 'Mês do aniversário', i?.aniv_mes, 'type="number" min="1" max="12"')}</div>
         <p class="mut">Os cargos e permissões de gestão continuam sendo definidos em Gestões.</p>
         <button class="btn p w">Salvar cadastro</button></form>
-        ${i ? `<h2>Histórico de grau</h2>${hist.map(h => `<div class="li"><div><b>${esc(h.anterior || 'Cadastro')} para ${esc(h.atual)}</b><br><span class="sm mut">${esc(new Date(h.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))} · ${esc(pe(h.ator)?.nome || 'Sistema')}</span></div></div>`).join('') || '<p>Sem alterações registradas desde a implantação do histórico.</p>'}` : ''}`;
+        ${i ? `<h2>Histórico de grau</h2>${hist.map(h => `<div class="li"><div><b>${h.anterior === h.atual ? 'Data do grau atualizada' : esc(h.anterior || 'Cadastro') + ' para ' + esc(h.atual)}</b><br><span class="sm mut">${esc(new Date(h.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))} · ${esc(pe(h.ator)?.nome || 'Sistema')}${h.data_efetiva ? ' · Grau desde ' + esc(h.data_efetiva.split('-').reverse().join('/')) : ''}</span></div></div>`).join('') || '<p>Sem alterações registradas desde a implantação do histórico.</p>'}` : ''}`;
     }
   };
   const CAR = {
@@ -47,7 +48,7 @@ export function modIrmaos(X) {
         p_id: id || null, p_nome: val('#irNome'), p_cim: val('#irCim'), p_grau: val('#irGrau'),
         p_filiado: $('#irFiliado').checked, p_ativo: $('#irAtivo').checked,
         p_dia: val('#irDia') ? Number(val('#irDia')) : null,
-        p_mes: val('#irMes') ? Number(val('#irMes')) : null
+        p_mes: val('#irMes') ? Number(val('#irMes')) : null, p_data_grau: val('#irDataGrau') || null
       };
       const salvar = async () => {
         await rpc('gravar_irmao', dados);
@@ -60,5 +61,6 @@ export function modIrmaos(X) {
       await salvar();
     }
   };
-  return { AD, CAR, F, PAI: { cadastroIrmaos: 'acessos', editarIrmao: 'acessos' } };
+  const C = { grauCadastro() { $('#irDataGrau').value = ''; } };
+  return { AD, CAR, F, C, PAI: { cadastroIrmaos: 'acessos', editarIrmao: 'acessos' } };
 }
