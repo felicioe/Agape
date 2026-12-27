@@ -1,4 +1,4 @@
-// Senha inicial (adm) e entrada com Face ID ou digital (passkey). A verificação é feita na função biometria.
+// Senha provisória (adm) e entrada com Face ID ou digital (passkey). A verificação é feita na função biometria.
 import { URL_BANCO, CHAVE } from './config.js';
 export function modAcesso(X) {
   const { $, I, rpc, ok, db, draw, toast, ask, faz, voltar, esc } = X;
@@ -10,20 +10,18 @@ export function modAcesso(X) {
   const biometria = async () => { try { tem = !!window.PublicKeyCredential && (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); on = tem && !!le() && (await rpc('minha_biometria', { p_id: le() })); } catch (e) { console.error(e); } };
 
   X.mini.push(() => (tem ? { i: 'rosto', t: 'Face ID ou digital', s: on ? 'Ativado' : 'Desativado', a: `data-a="${on ? 'biotira' : 'bioliga'}"` } : null));
-  X.texto.inicial = () => `Meus irmãos, o app Ágapes 204 está liberado.\n\n1. Abra ${location.origin + location.pathname}\n2. iPhone: no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Android: no Chrome, toque nos três pontos e em "Instalar app".\n3. Abra pelo ícone novo. Informe o seu CIM e a senha inicial *${X.V.sen}*\n4. Crie o seu PIN de 6 números. A senha inicial deixa de valer para você.\n5. Se quiser, ative o Face ID ou a digital, e os alertas.\n\nFaça o primeiro acesso em até 7 dias.\n\nTFA∴`;
+  X.texto.inicial = () => `Meus irmãos, o app Ágapes 204 está liberado.\n\n1. Abra ${location.origin + location.pathname}\n2. iPhone: no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Android: no Chrome, toque nos três pontos e em "Instalar app".\n3. Abra pelo ícone novo. Informe o seu CIM e a senha provisória *${X.T.prov}*\n4. Crie o seu PIN de 6 números. A provisória deixa de valer para você.\n5. Se quiser, ative o Face ID ou a digital, e os alertas.\n\nTFA∴`;
   return {
     biometria,
     botao: () => (le() && window.PublicKeyCredential ? `<button class="btn p w" type="button" data-a="bioentra">Entrar com Face ID ou digital</button>` : ''),
     PAI: { inicial: 'acessos' },
     AD: {
       inicial() {
-        const l = X.T.irmaos.filter((i) => i.ativo && !i.user_id), a = l.filter(X.ehAdm), n = l.length - a.length;
-        return `${voltar('acessos')}<h1>Senha inicial</h1>${X.V.sen ? `<p class="ok"><b>Liberada para ${X.V.n} ${X.V.n == 1 ? 'irmão' : 'irmãos'} por 7 dias.</b></p><p class="big">${esc(X.V.sen)}</p><button class="btn p w" data-a="copiar" data-k="inicial">Copiar mensagem para os irmãos</button>`
-          : `<p>Uma senha só, para o primeiro acesso de quem ainda não entrou. No primeiro acesso, o app obriga a criar um PIN próprio.</p><p><b>${n}</b> ${n == 1 ? 'irmão ainda não entrou' : 'irmãos ainda não entraram'}.</p>${n ? '<form data-f="inicial"><label for="sen">Senha inicial, 6 números</label><input id="sen" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required><button class="btn p w">Liberar por 7 dias</button></form>' : ''}`}
-        ${a.length ? `<p class="note">Administradores não usam a senha comum. Gere o código individual de: ${a.map((i) => 'Ir∴ ' + esc(i.nome)).join(', ')}.</p>` : ''}<p class="sm mut">Quem não tem CIM no cadastro não consegue entrar. Se alguém entrar no lugar de outro, gere um código novo para o irmão: ele derruba o acesso anterior.</p>`;
+        const n = X.T.irmaos.filter((i) => i.ativo && !i.user_id);
+        return `${voltar('acessos')}<h1>Senha provisória</h1><p class="big">${esc(X.T.prov)}</p><p>Todos usam o CIM e esta senha no primeiro acesso. O app obriga a trocar por um PIN próprio.</p><button class="btn p w" data-a="copiar" data-k="inicial">Copiar mensagem para os irmãos</button><h2>Ainda não entraram (${n.length})</h2>${n.map((i) => `<div class="li"><div>Ir∴ ${esc(i.nome)}</div>${X.ehAdm(i) ? '<span class="tag y">Adm</span>' : ''}</div>`).join('') || '<p>Todos já entraram.</p>'}<p class="sm mut">Quem não tem CIM no cadastro não consegue entrar. Se alguém entrar no lugar de outro, toque em Redefinir senha no cadastro do irmão.</p>`;
       },
     },
-    F: { async inicial() { const s = $('#sen').value.trim(), n = await rpc('liberar_senha_inicial', { p_senha: s }); X.V = { m: 'adm', s: 'inicial', sen: s, n }; draw(1); } },
+    CAR: { inicial: async () => { X.T.prov = await rpc('senha_provisoria'); } },
     A: {
       async bioliga() {
         try {

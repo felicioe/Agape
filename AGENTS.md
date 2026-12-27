@@ -30,7 +30,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | `loja.js` | dados da Loja, nominata e importação dos cargos |
 | `enquete.js` | enquetes com ícones, voto e resultado |
 | `vida.js` | avaliação, frequência, aniversariantes, relatórios |
-| `acesso.js` | senha inicial comum e entrada com Face ID ou digital |
+| `acesso.js` | senha provisória e entrada com Face ID ou digital |
 | `instalar.js` | aviso para instalar o app no celular |
 | `alertas.js` | ligar, desligar e testar os alertas do celular |
 | `arte.js` | desenho do convite e do certificado; saída em PDF, JPG e PNG |

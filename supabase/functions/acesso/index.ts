@@ -42,8 +42,8 @@ Deno.serve(async (req) => {
         : await srv.auth.admin.createUser({ email: email(a.irmao), password, email_confirm: true });
       if (r.error) throw r.error;
       a.usuario = r.data.user!.id;
-    } else if (!a.usuario) {
-      // senha inicial correta: não entra, só leva à criação do PIN
+    } else if (a.pendente || !a.usuario) {
+      // só a senha provisória vale aqui, e ela não entra: leva à criação do PIN
       const { data: inicial, error: e5 } = await srv.rpc('acesso_confere_codigo', { p_irmao: a.irmao, p_codigo: pin });
       if (e5) throw e5;
       return inicial ? out({ trocar: true }) : out({ erro: errado }, 401);
