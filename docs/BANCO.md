@@ -57,6 +57,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `informar_pagamento(p_tipo text, p_id uuid)`
 - `lancar_agape_na_conta(p_participacao uuid)`
 - `levar_convidado(p_evento uuid, p_nome text, p_grau text, p_loja text, p_resposta text, p_guardar boolean, p_visitante uuid)`
+- `levar_familia(p_evento uuid, p_nomes text[], p_resposta text)`
 - `marcar_presenca_sessao(p_participacao uuid, p_veio boolean)`
 - `media_avaliacoes()`
 - `meu_perfil()`
