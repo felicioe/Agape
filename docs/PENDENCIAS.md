@@ -7,7 +7,6 @@
 
 ## Melhorias
 
-- Prestação de contas do evento em PDF.
 - Converter DOC antigo e Pages, o que exige servidor próprio.
 - Desligar o cadastro público de usuários no painel do Supabase (Authentication).
 - Plano gratuito do Supabase pausa por falta de uso: avaliar plano pago ou consulta diária.

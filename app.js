@@ -3,6 +3,7 @@ import { arte, blob, emPDF } from './arte.js';
 import { modGestao } from './gestao.js';
 import { modFinancas } from './financas.js';
 import { modVida } from './vida.js';
+import { modContas } from './contas.js';
 import { modMensagens } from './mensagens.js';
 import { modCaixa } from './caixa.js';
 import { modContatos } from './contatos.js';
@@ -294,7 +295,7 @@ document.addEventListener('keydown', (e) => { if (e.key == 'Escape' && !$('#gav'
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { const g = $('#gmin').value; $('#gmin').innerHTML = opt(quem(el.value), g == 'publica' ? 'Aprendiz' : g); ajusta(); }, gmin: ajusta, aga: ajusta };
 const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, TIPOS_SESSAO, CAMARA, abaixo, cota, saida, preco, ehAdm, texto, A, mini: [], rod: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
 let alertas, acesso;
-for (const m of [modGestao, modFinancas, modCaixa, modContatos, modAgenda, modEnquete, modVida, modIntersticio, modAniver, modLoja, modMensagens, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
+for (const m of [modGestao, modFinancas, modContas, modCaixa, modContatos, modAgenda, modEnquete, modVida, modIntersticio, modAniver, modLoja, modMensagens, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
 let usuario;
 db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
