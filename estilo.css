@@ -127,3 +127,4 @@ html[data-tam=grande] .rod button{font-size:.7rem}html[data-tam=extra] .rod butt
 .ct{display:grid;justify-items:center;gap:2px;width:58px;flex:none;font-size:.66rem;color:var(--ink);text-decoration:none}.ct svg.i{width:44px;height:44px;padding:10px;border-radius:50%;background:#1f5f96;color:#fff}.ct.zap svg.i{background:#1a7f43}
 .cto>.btn{margin-top:8px}
 .cx{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.cxt{flex:1;display:grid;gap:1px;line-height:1.25}.cxv{display:grid;justify-items:end;gap:2px;white-space:nowrap}.cx:active{background:var(--soft)}
+.nav button{font-size:clamp(.6rem,2.9vw,.8rem)}html[data-tam=grande] .nav button{font-size:clamp(.5rem,2.3vw,.74rem)}html[data-tam=extra] html[data-tam] .nav button{font-size:clamp(10.5px,3.1vw,15px);padding-inline:0}
