@@ -2,7 +2,7 @@
 export function modVida(X) {
   const { db, $, esc, hoje, D, DL, toast, rpc, ok, pe, ev, voltar, recarrega } = X;
   const barra = (n, t) => `<div class="stp"><i style="width:${t ? (n / t) * 100 : 0}%"></i></div>`;
-  const falta = () => X.T.eventos.filter((e) => /fechado|encerrado/.test(e.status) && e.data <= hoje() && !X.T.avFeitas.has(e.id) && X.T.priv[X.minha(e.id)?.id]?.veio_agape).pop();
+  const falta = () => X.T.eventos.filter((e) => e.tem_agape && /fechado|encerrado/.test(e.status) && e.data <= hoje() && !X.T.avFeitas.has(e.id) && X.T.priv[X.minha(e.id)?.id]?.veio_agape).pop();
   X.mini.push(() => { const a = X.T.avFeitas && falta(); return a ? { i: 'prato', t: 'Como foi a comida?', b: 'Avalie', a: `data-a="ir" data-s="aval" data-id="${a.id}"` } : null; });
   return {
     CAR: {
