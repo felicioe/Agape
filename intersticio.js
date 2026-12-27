@@ -2,9 +2,8 @@
 export function modIntersticio(X) {
   const { db, esc, hoje, ok, pe, voltar } = X;
   const DA = (s) => s.split('-').reverse().join('/'), s = (n, a, b) => `${n} ${n == 1 ? a : b}`;
-  // Data em que completa o tempo no grau; dia 31 cai no último dia do mês.
-  const soma = (d, m) => { const [a, b, c] = d.split('-').map(Number), u = new Date(Date.UTC(a, b + m, 0)).getUTCDate(); return new Date(Date.UTC(a, b - 1 + m, Math.min(c, u))).toISOString().slice(0, 10); };
-  const meses = (d) => { let m = 0; while (soma(d, m + 1) <= hoje()) m++; return m; };
+  // O GOSC conta o tempo no grau em meses de 30 dias.
+  const soma = (a, m) => new Date(Date.parse(a) + m * 30 * 864e5).toISOString().slice(0, 10), meses = (a) => Math.max(0, Math.floor((Date.parse(hoje()) - Date.parse(a)) / 864e5 / 30));
   const calc = (r) => { const tot = r.sessoes + r.camara, m = meses(r.desde), f = r.qtd ? (r.presencas / r.qtd) * 100 : 0, fim = soma(r.desde, r.meta_meses); return { tot, m, f, fim, okF: f >= r.meta_freq, okS: tot >= r.meta_sessoes, okT: fim <= hoje() }; };
   const falta = (r) => { const c = calc(r); return [!c.okS && s(r.meta_sessoes - c.tot, 'sessão', 'sessões'), !c.okF && `frequência (${Math.floor(c.f)}%)`, !c.okT && `tempo, até ${DA(c.fim)}`].filter(Boolean); };
   const linha = (t, v, p, b, nota) => `<div style="margin:16px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>${t}</b><br>${v}</span><span class="tag ${b ? 'g' : 'y'}">${b ? 'Cumprido' : 'Falta'}</span></div><div class="stp" style="margin-top:6px"><i style="width:${Math.min(100, p)}%"></i></div><p class="sm mut" style="margin:4px 0 0">${nota}</p></div>`;
