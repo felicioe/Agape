@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
         : await srv.auth.admin.createUser({ email: email(a.irmao), password, email_confirm: true });
       if (r.error) throw r.error;
       a.usuario = r.data.user!.id;
-    } else if (!a.usuario) {
+    } else if (!a.usuario || a.pendente) {
       return out({ erro: errado }, 401);
     }
 
