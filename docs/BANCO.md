@@ -16,7 +16,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `evento_compras`: id, evento_id, item, qtd_pessoa, unidade
 - `evento_despesas`: id, evento_id, descricao, valor, criado_em
 - `evento_trabalhos`: id, evento_id, titulo, autor, ordem, trabalho_id
-- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo
+- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo, sessao_publica
 - `faturas`: id, irmao_id, competencia, valor, vencimento, informado_em, pago_em, criado_em
 - `gestoes`: id, cargo, irmao_id, inicio, fim
 - `irmaos_privado`: irmao_id, telefone, cim
