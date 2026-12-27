@@ -9,7 +9,8 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `avaliacoes_notas`: id, evento_id, nota
 - `bebidas_custo`: bebida_id, custo
 - `bebidas`: id, nome, volume, preco, estoque, minimo, foto_path, ativa, divisivel
-- `caixa`: id, data, descricao, valor, categoria, evento_id, fatura_id, criado_em, criado_por
+- `caixa`: id, data, descricao, valor, categoria, evento_id, fatura_id, criado_em, criado_por, irmao_id, terceiro, participacao_id, despesa_id, grupo (linhas do mesmo Pix), manual, conferido_em, conferido_por
+- `caixa_conferencias`: id, data, saldo_banco, saldo_app, criado_em, criado_por
 - `certificados`: participacao_id, enviado_em, enviado_por
 - `configuracao`: id, nome_loja, pix_chave, pix_nome, pix_cidade, dia_vencimento
 - `estoque_movimentos`: id, bebida_id, tipo, quantidade, custo_unitario, lancamento_id, criado_em, criado_por
@@ -43,8 +44,8 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `acesso_tentar(p_cim text)`
 - `acesso_usar_codigo(p_irmao uuid, p_codigo text)`
 - `avaliar(p_evento uuid, p_nota integer)`
-- `baixar_fatura(p_fatura uuid)`
-- `baixar_participacoes(p_ids uuid[])`
+- `baixar_fatura(p_fatura uuid, p_data date, p_grupo uuid)`
+- `baixar_participacoes(p_ids uuid[], p_data date, p_grupo uuid)`
 - `dividir_bebida(p_bebida uuid, p_irmaos uuid[])`: divide uma unidade; `estornar` em uma parte desfaz todas
 - `registrar_simulacao(p_irmao uuid)`: só o super adm; anota na auditoria quem foi simulado
 - `contatos()`: celular e e-mail do irmão e da esposa, sem o que estiver oculto; `salvar_contato(...)`: o próprio irmão ou o adm
@@ -70,7 +71,9 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `registrar_despesa(p_evento uuid, p_descricao text, p_valor numeric)`
 - `registrar_envio_certificado(p_participacao uuid)`
 - `registrar_reembolso(p_evento uuid)`
-- `registrar_saldo_inicial(p_valor numeric)`
+- `registrar_saldo_inicial(p_valor numeric, p_data date)`: grava ou corrige
+- `lancar_caixa(...)`: depósito (com baixa opcional do que o irmão deve) ou pagamento
+- `excluir_caixa(p_grupo)`, `mudar_data_caixa(p_grupo, p_data)`, `conferir_caixa(p_grupo, p_sim)`, `conferir_saldo(p_data, p_saldo)`
 - `repor_bebida(p_bebida uuid, p_quantidade integer, p_custo numeric)`
 - `salvar_irmao(p_id, p_nome, p_grau, p_grau_desde, p_dia, p_mes, p_filiado, p_ativo, p_cim, p_telefone, p_convidados)`
 - `responder(p_evento uuid, p_resposta text, p_restricao text)`
