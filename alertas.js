@@ -38,7 +38,7 @@ export function modAlertas(X) {
     confere, desliga, sugere,
     CAR: { alertas: confere },
     IR: {
-      alertas: () => `${voltar('home')}<h1>Alertas no celular</h1><p>Você recebe um aviso quando uma lista abrir, outro um dia antes do prazo, se ainda não tiver respondido, e um nos aniversários, casamentos e iniciações.</p>${falha && !on ? `<p class="note"><b>Não foi possível ligar.</b><br>${X.esc(falha)}</p>` : ''}${
+      alertas: () => `${voltar('home')}<h1>Alertas no celular</h1><p>Você recebe um aviso quando uma lista abrir, outro um dia antes do prazo, se ainda não tiver respondido, e um lembrete nos aniversários, casamentos e iniciações. Na sua data, a mensagem de parabéns é para você.</p>${falha && !on ? `<p class="note"><b>Não foi possível ligar.</b><br>${X.esc(falha)}</p>` : ''}${
         on ? `<p class="ok"><b>${situacao()}.</b></p><button class="btn p w" data-a="altestar">Enviar um teste</button><button class="btn w" data-a="aldesligar">Desligar alertas</button>`
         : ios && !app() ? '<h2>Primeiro, instale o app</h2><p>No iPhone, os alertas só funcionam com o app na Tela de Início.</p><ol><li>Abra este endereço no Safari.</li><li>Toque em Compartilhar.</li><li>Toque em "Adicionar à Tela de Início".</li><li>Abra o app pelo ícone novo e volte a esta tela.</li></ol>'
         : !da() ? `<p><b>Este navegador não recebe alertas.</b> ${ios ? 'Atualize o iPhone para o iOS 16.4 ou mais novo.' : 'Abra o app no Chrome.'}</p>`
