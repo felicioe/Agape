@@ -21,12 +21,13 @@ Deno.serve(async (req) => {
     if (error) throw error;
     if (!a) return out({ erro: 'Não autorizado.' }, 401);
     const velhos: string[] = []; let ok = 0, falhas = 0;
-    await Promise.all(a.destinos.map(async (d: { id: string; endpoint: string; p256dh: string; auth: string }) => {
+    const enviarDestino = async (d: { id: string; endpoint: string; p256dh: string; auth: string }) => {
       try {
         const r = await enviar(d, a.mensagem, a.vapid, SITE);
         if (r.ok) ok++; else { falhas++; if (r.status === 404 || r.status === 410) velhos.push(d.id); else console.error('push', new URL(d.endpoint).host, r.status, (await r.text()).slice(0, 200)); }
       } catch (e) { falhas++; console.error('push', (e as Error)?.message); }
-    }));
+    };
+    for (let i = 0; i < a.destinos.length; i += 8) await Promise.all(a.destinos.slice(i, i + 8).map(enviarDestino));
     if (velhos.length) await srv.from('push_inscricoes').delete().in('id', velhos);
     return out({ ok, falhas, removidos: velhos.length });
   } catch (e) {

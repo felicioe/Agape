@@ -36,20 +36,20 @@ export function modEnquete(X) {
     PAI: { vform: 'votacoes' },
     CAR: {
       enqs: async () => { await ler(); await res(X.T.vots.filter((v) => !aberta(v)).slice(0, 10)); },
-      vot: async () => { await ler(); const v = X.T.vots.find((x) => x.id == X.V.id); await res(v && (!aberta(v) || meu(v).length) ? [v] : []); },
-      votacoes: async () => { await ler(); await res(X.T.vots); },
+      vot: async () => { await ler(); const v = X.T.vots.find((x) => x.id == X.V.id); await res(v && !aberta(v) ? [v] : []); },
+      votacoes: async () => { await ler(); await res(X.T.vots.filter((v) => !aberta(v))); },
     },
     IR: {
       enqs() { const a = X.T.vots.filter(aberta), f = X.T.vots.filter((v) => !aberta(v)).slice(0, 10); return `${voltar('home')}<h1>Enquetes</h1>${a.map(cartao).join('') || '<p>Nenhuma enquete aberta agora.</p>'}${f.length ? '<h2>Encerradas</h2>' + f.map(cartao).join('') : ''}`; },
       vot() {
         const v = X.T.vots.find((x) => x.id == X.V.id); if (!v) return voltar('enqs') + '<p>Enquete não encontrada.</p>';
-        const m = meu(v), a = aberta(v), s = X.V.sel || m, ver = m.length || !a, mudou = X.V.sel && (s.length != m.length || s.some((x) => !m.includes(x)));
+        const m = meu(v), a = aberta(v), s = X.V.sel || m, ver = !a, mudou = X.V.sel && (s.length != m.length || s.some((x) => !m.includes(x)));
         return `${voltar('enqs')}<h1>${esc(v.titulo)}</h1><p>${!a ? 'Enquete encerrada.' : m.length ? `Voto registrado. Você pode trocar até ${D(v.ate)}.` : v.multipla ? 'Marque todas as opções que servem para você.' : 'Toque na sua opção.'}</p><div class="ops">${ops(v).map((x) => `<button class="op" data-a="${v.multipla ? 'marca' : 'votar'}" data-id="${x.id}" aria-pressed="${s.includes(x.id)}"${a ? '' : ' disabled'}><span class="em">${ic(x)}</span><b>${esc(x.nome)}</b>${x.pratos.length ? `<span class="sm mut">${esc(x.pratos.join(', '))}</span>` : ''}${ver ? placar(x, v) : ''}</button>`).join('')}</div>
-        ${v.multipla && a && (mudou || !m.length) ? `<div class="bar"><button class="btn p w" data-a="confirmaVoto"${s.length ? '' : ' disabled'}>${s.length ? `Confirmar ${s.length == 1 ? '1 opção' : s.length + ' opções'}` : 'Marque pelo menos uma'}</button></div>` : ''}<p class="sm mut">${pl(X.T.eleit[v.id] || 0, 'irmão').replace('irmãos', 'irmãos')} ${X.T.eleit[v.id] == 1 ? 'votou' : 'votaram'}. O voto é secreto.${a && !m.length ? ' O resultado aparece depois que você vota.' : ''}</p>`;
+        ${v.multipla && a && (mudou || !m.length) ? `<div class="bar"><button class="btn p w" data-a="confirmaVoto"${s.length ? '' : ' disabled'}>${s.length ? `Confirmar ${s.length == 1 ? '1 opção' : s.length + ' opções'}` : 'Marque pelo menos uma'}</button></div>` : ''}<p class="sm mut">${pl(X.T.eleit[v.id] || 0, 'irmão').replace('irmãos', 'irmãos')} ${X.T.eleit[v.id] == 1 ? 'votou' : 'votaram'}. O voto é secreto.${a && !m.length ? ' O resultado aparece após o encerramento.' : ''}</p>`;
       },
     },
     AD: {
-      votacoes: () => `<h1>Enquetes</h1><div class="rowb"><button class="btn p" data-a="novaEnq">${I('mais')}Nova enquete</button></div>${X.T.vots.map((v) => { const a = aberta(v); return `<h2>${esc(v.titulo)}</h2><p>${a ? `<span class="tag g">Aberta até ${D(v.ate)}</span>` : '<span class="tag">Encerrada</span>'} ${X.T.eleit[v.id] || 0} de ${X.T.irmaos.filter((i) => i.ativo).length} votaram</p>${ops(v).map((x) => `<div class="li" style="flex-wrap:wrap"><span class="em2">${ic(x)}</span><div style="flex:1 1 170px"><b>${esc(x.nome)}</b>${x.pratos.length ? `<br><span class="sm mut">${esc(x.pratos.join(', '))}</span>` : ''}${placar(x, v)}</div>${!a && v.tipo == 'cardapio' ? `<button class="btn s" data-a="usarOpcao" data-id="${x.id}">Criar evento</button>` : ''}</div>`).join('')}${a ? `<div class="rowb"><button class="btn" data-a="copiaEnq" data-id="${v.id}">Copiar para o grupo</button><button class="btn" data-a="fimVot" data-id="${v.id}">Encerrar</button></div>` : ''}`; }).join('') || '<p>Nenhuma enquete.</p>'}`,
+      votacoes: () => `<h1>Enquetes</h1><div class="rowb"><button class="btn p" data-a="novaEnq">${I('mais')}Nova enquete</button></div>${X.T.vots.map((v) => { const a = aberta(v); return `<h2>${esc(v.titulo)}</h2><p>${a ? `<span class="tag g">Aberta até ${D(v.ate)}</span>` : '<span class="tag">Encerrada</span>'} ${X.T.eleit[v.id] || 0} de ${X.T.irmaos.filter((i) => i.ativo).length} votaram</p>${ops(v).map((x) => `<div class="li" style="flex-wrap:wrap"><span class="em2">${ic(x)}</span><div style="flex:1 1 170px"><b>${esc(x.nome)}</b>${x.pratos.length ? `<br><span class="sm mut">${esc(x.pratos.join(', '))}</span>` : ''}${!a ? placar(x, v) : ''}</div>${!a && v.tipo == 'cardapio' ? `<button class="btn s" data-a="usarOpcao" data-id="${x.id}">Criar evento</button>` : ''}</div>`).join('')}${a ? `<div class="rowb"><button class="btn" data-a="copiaEnq" data-id="${v.id}">Copiar para o grupo</button><button class="btn" data-a="fimVot" data-id="${v.id}">Encerrar</button></div>` : ''}`; }).join('') || '<p>Nenhuma enquete.</p>'}`,
       vform() {
         if (!nv) comeca(); const det = /cardapio|local/.test(nv.tipo);
         return `${voltar('votacoes')}<h1>Nova enquete</h1><div class="tps" role="group" aria-label="Tipo de enquete">${Object.entries(TIPOS).map(([k, t]) => `<button data-a="tipoEnq" data-k="${k}" aria-pressed="${k == nv.tipo}"><span>${t[0]}</span>${t[1]}</button>`).join('')}</div>
@@ -62,7 +62,7 @@ export function modEnquete(X) {
       async votar(b) { const v = X.V.id; if ((X.T.meuVoto[v] || []).includes(b.id)) return; await rpc('votar_opcoes', { p_votacao: v, p_opcoes: [b.id] }); await recarrega(); toast('Voto registrado.'); },
       marca(b) { const v = { id: X.V.id }, s = X.V.sel || meu(v).slice(); X.V.sel = s.includes(b.id) ? s.filter((x) => x != b.id) : [...s, b.id]; draw(); },
       async confirmaVoto() { await rpc('votar_opcoes', { p_votacao: X.V.id, p_opcoes: X.V.sel }); X.V.sel = null; await recarrega(1); toast('Voto registrado.'); },
-      fimVot(b) { ask('Encerrar a enquete agora?', 'Encerrar', () => faz(async () => { ok(await db.from('votacoes').update({ aberta: false }).eq('id', b.id)); await recarrega(); })); },
+      fimVot(b) { ask('Encerrar a enquete agora?', 'Encerrar', () => faz(async () => { await rpc('encerrar_enquete', { p_votacao: b.id }); await recarrega(); })); },
       usarOpcao(b) { const o = X.T.ops.find((x) => x.id == b.id); X.V = { m: 'adm', s: 'form', id: null, ok: 1, pre: { nome: o.nome, cardapio: o.pratos } }; draw(1); },
       copiaEnq(b) { X.V.copia = b.id; return X.A.copiar({ k: 'enquete' }); },
       novaEnq() { nv = null; X.V = { m: 'adm', s: 'vform' }; draw(1); },

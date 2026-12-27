@@ -21,6 +21,9 @@ export async function cifrar(texto, p256dh, auth) {
 }
 
 export async function enviar(ins, dados, vapid, contato) {
+  const destino = new URL(ins.endpoint);
+  const permitido = /^(fcm\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
+  if (destino.protocol !== 'https:' || destino.port || destino.username || destino.password || !permitido.test(destino.hostname)) throw new Error('Destino de alerta inválido.');
   const j = (o) => b64(te.encode(JSON.stringify(o))), corpo = `${j({ typ: 'JWT', alg: 'ES256' })}.${j({ aud: new URL(ins.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: contato })}`;
   const ass = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, await crypto.subtle.importKey('jwk', vapid.privada, ES, false, ['sign']), te.encode(corpo)));
   return await fetch(ins.endpoint, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000), headers: { TTL: '86400', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${corpo}.${ass}, k=${vapid.publica}` }, body: await cifrar(JSON.stringify(dados), ins.p256dh, ins.auth) });
