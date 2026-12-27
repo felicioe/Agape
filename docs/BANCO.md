@@ -10,6 +10,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `bebidas_custo`: bebida_id, custo
 - `bebidas`: id, nome, volume, preco, estoque, minimo, foto_path, ativa, divisivel
 - `caixa`: id, data, descricao, valor, categoria, evento_id, fatura_id, criado_em, criado_por, irmao_id, terceiro, participacao_id, despesa_id, grupo (linhas do mesmo Pix), manual, conferido_em, conferido_por
+- `caixa_extrato`: linhas do OFX (chave única, data, valor, descricao, grupo, ignorado)
 - `caixa_conferencias`: id, data, saldo_banco, saldo_app, criado_em, criado_por
 - `certificados`: participacao_id, enviado_em, enviado_por
 - `configuracao`: id, nome_loja, pix_chave, pix_nome, pix_cidade, dia_vencimento
@@ -51,6 +52,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `registrar_simulacao(p_irmao uuid)`: só o super adm; anota na auditoria quem foi simulado
 - `contatos()`: celular e e-mail do irmão e da esposa, sem o que estiver oculto; `salvar_contato(...)`: o próprio irmão ou o adm
 - `salvar_mensagem(p_chave, p_titulo, p_texto)`: texto nulo volta ao original; `testar_mensagem(p_chave)`: envia só a quem pediu
+- `importar_extrato`, `ligar_extrato`, `lancar_extrato`, `ignorar_extrato`, `pendencias_todas`: conciliação do OFX
 - `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
 - `contar_bebida(p_bebida uuid, p_contado integer)`
 - `encerrar_evento(p_evento uuid)`
