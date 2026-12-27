@@ -22,7 +22,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `faturas`: id, irmao_id, competencia, valor, vencimento, informado_em, pago_em, criado_em
 - `gestoes`: id, cargo, irmao_id, inicio, fim
 - `irmaos_privado`: irmao_id, telefone, cim, grau_desde
-- `intersticio`: irmao_id, grau, desde, referencia, qtd, presencas, sessoes, camara, meta_freq, meta_sessoes, meta_meses, detalhe (só o próprio irmão e o adm leem; gravação só pelo banco)
+- `intersticio`: irmao_id, grau, desde, referencia, qtd, presencas, sessoes, camara, meta_freq, meta_sessoes, meta_meses, detalhe (só o próprio irmão e o adm leem; gravação por `gravar_intersticio`)
 - `mensagens_push`: chave, ordem, titulo, texto, padrao_titulo, padrao_texto, variaveis, alterado_em, alterado_por
 - `irmaos`: id, user_id, nome, aniv_dia, aniv_mes, adm, ativo, criado_em, grau, filiado, cargo, super_adm
 - `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por, rateio (partes da mesma garrafa)
@@ -53,6 +53,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `contatos()`: celular e e-mail do irmão e da esposa, sem o que estiver oculto; `salvar_contato(...)`: o próprio irmão ou o adm
 - `salvar_mensagem(p_chave, p_titulo, p_texto)`: texto nulo volta ao original; `testar_mensagem(p_chave)`: envia só a quem pediu
 - `importar_extrato`, `ligar_extrato`, `lancar_extrato`, `ignorar_extrato`, `pendencias_todas`: conciliação do OFX
+- `gravar_intersticio(p_ref date, p_itens jsonb)`: confere e grava o relatório do GOSC
 - `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
 - `contar_bebida(p_bebida uuid, p_contado integer)`
 - `encerrar_evento(p_evento uuid)`

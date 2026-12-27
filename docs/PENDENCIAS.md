@@ -2,7 +2,6 @@
 
 ## Próximas
 
-1. **Interstício:** tela pronta com o relatório do GOSC (tabela `intersticio`). Metas do relatório: 75% de frequência e 18 meses no grau; 40 sessões para Aprendiz e 20 para Companheiro. Falta o envio do relatório novo pelo próprio app. O dono mandou seguir o relatório: 40 sessões e meses de 30 dias.
 3. **Modo tablet** para a geladeira, sem deixar um adm logado no aparelho.
 
 ## Melhorias
