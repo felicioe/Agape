@@ -49,6 +49,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 - A cortesia ao visitante é reembolsada pela Loja e **não encarece** a cota dos irmãos. A conta do Ágape é separada da conta da Loja.
 - Bebida vai para a conta corrente e é cobrada por mês. Ágape não pago pode ir para a conta corrente.
 - Venerável, Chanceler e Mestre de Banquetes são cadastrados por **gestão**, com período. Venerável e Mestre de Banquetes são adm só durante a gestão. O Chanceler marca presença e emite certificados. O super administrador cadastra gestões.
+- Um evento pode ter o convite recebido de outra Loja ou Potência (`convite_arquivo`, bucket `convites`), além do convite da Loja.
 - Convites e mensagens saem em nome do Venerável na data da sessão. O certificado leva as assinaturas do Venerável e do Chanceler dessa data.
 - Voto secreto. Avaliação anônima, com média a partir de 3 notas.
 

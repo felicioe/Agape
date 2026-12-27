@@ -16,7 +16,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `evento_compras`: id, evento_id, item, qtd_pessoa, unidade
 - `evento_despesas`: id, evento_id, descricao, valor, criado_em
 - `evento_trabalhos`: id, evento_id, titulo, autor, ordem, trabalho_id
-- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo, sessao_publica
+- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo, sessao_publica, descricao, convite_arquivo
 - `faturas`: id, irmao_id, competencia, valor, vencimento, informado_em, pago_em, criado_em
 - `gestoes`: id, cargo, irmao_id, inicio, fim
 - `irmaos_privado`: irmao_id, telefone, cim
@@ -87,4 +87,5 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 | `bebidas` | leitura pública, escrita do adm | fotos das bebidas |
 | `arte` | adm e Chanceler | `moldura.jpg` |
 | `assinaturas` | cada um grava só a própria; adm e Chanceler leem | `<irmao_id>.png` |
+| `convites` | irmãos leem, adm grava | convites recebidos, em JPG ou PDF |
 | `trabalhos` | autor e adm | `<irmao_id>/<trabalho_id>.pdf` |
