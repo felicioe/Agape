@@ -117,6 +117,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `agenda`: datas do GOSC e da Loja sem lista. Os eventos da Loja entram na tela a partir de `eventos`. `importar_agenda(p_origem, p_itens)` atualiza hora e local quando a mesma data e título já existem.
 - `agenda.compartilhar`: a data do GOSC aparece também na agenda da Loja, sem duplicar o registro. O adm marca ao incluir ou depois, com `compartilhar_agenda(p_id, p_sim)`. Incluir a mesma data de novo não desfaz a marca. `editar_agenda` corrige título, data, hora, local e a marca.
 - `agenda.evento_id`: liga a data a um evento com lista de confirmação (`vincular_agenda(p_id, p_evento)`; nulo desvincula). Com a lista aberta, a agenda mostra uma linha só, com dia, hora e local do evento. Vincular data do GOSC também a compartilha com a Loja.
+- `agenda.programa=true` marca as sessões semanais da Loja. `sessao`, `trabalho`, `instrucao` e `agape` em branco aparecem como "a definir"; o adm altera só esses campos direto na tabela.
 
 ## A Loja e nominata
 
