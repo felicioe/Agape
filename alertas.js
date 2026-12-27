@@ -33,7 +33,7 @@ export function modAlertas(X) {
   };
 
   const situacao = () => (on ? 'Ligados neste celular' : 'Desligados neste celular');
-  X.casa.push(() => `<div class="li"><div><b>Alertas</b><br><span class="sm mut">${situacao()}</span></div><button class="btn s" ${!on && pode() ? 'data-a="alligar"' : 'data-a="ir" data-s="alertas"'}>${on ? 'Abrir' : 'Ligar'}</button></div>`);
+  X.mini.push(() => ({ i: 'sino', t: 'Alertas', s: on ? 'Ligados' : 'Desligados', a: !on && pode() ? 'data-a="alligar"' : 'data-a="ir" data-s="alertas"' }));
   return {
     confere, desliga, sugere,
     CAR: { alertas: confere },

@@ -106,3 +106,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - Usar um código novo apaga sessões, biometrias e alertas antigos do irmão.
 - As passkeys valem para o domínio do site. Se o endereço mudar, cada irmão precisa ativar de novo.
 
+## Enquetes
+
+- `votacoes`: tipo (`cardapio`, `data`, `local`, `simnao`, `livre`) e `multipla`. `votacao_opcoes.icone` guarda o emoji.
+- `criar_enquete` grava a pergunta e de 2 a 12 opções de uma vez. `votar_opcoes` troca o voto inteiro do irmão. `eleitores_votacao` conta quem votou, sem dizer quem.

@@ -3,6 +3,7 @@ import { arte, blob, emPDF } from './arte.js';
 import { modGestao } from './gestao.js';
 import { modFinancas } from './financas.js';
 import { modVida } from './vida.js';
+import { modEnquete } from './enquete.js';
 import { modAlertas } from './alertas.js';
 import { modAcesso } from './acesso.js';
 import { instalado, convidaInstalar } from './instalar.js';
@@ -22,7 +23,7 @@ const GR = ['Aprendiz', 'Companheiro', 'Mestre', 'Mestre Instalado', 'Não maço
 const nivel = (g) => Math.min(GR.indexOf(g), 2);
 const linhas = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 const opt = (o, v) => o.map(([k, t]) => `<option value="${esc(k)}"${k == v ? ' selected' : ''}>${esc(t)}</option>`).join('');
-const P = { menu: 'M4 6h16M4 12h16M4 18h16', volta: 'M15 4l-8 8 8 8', mais: 'M12 5v14M5 12h14', cal: 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5', gente: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7', cfg: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', cel: 'M7 2h10v20H7zM11 18h2', copo: 'M6 3h12l-1.5 18h-9zM6.7 10h10.6M14 3l1-2', pix: 'M3 6h18v12H3zM3 10h18M7 15h4', conta: 'M6 2h9l4 4v16H6zM15 2v4h4M9 11h7M9 15h7', cx: 'M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5', graf: 'M4 20V10M10 20V4M16 20v-7M21 20H3', voto: 'M4 11h16v10H4zM8 11V3h8v8M10 6l1.5 1.5L14 5M9 14h6', estr: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z', selo: 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13l-2 8 5-3 5 3-2-8', sair: 'M10 4H4v16h6M15 8l5 4-5 4M20 12H9' };
+const P = { menu: 'M4 6h16M4 12h16M4 18h16', volta: 'M15 4l-8 8 8 8', mais: 'M12 5v14M5 12h14', cal: 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5', gente: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7', cfg: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', cel: 'M7 2h10v20H7zM11 18h2', copo: 'M6 3h12l-1.5 18h-9zM6.7 10h10.6M14 3l1-2', pix: 'M3 6h18v12H3zM3 10h18M7 15h4', conta: 'M6 2h9l4 4v16H6zM15 2v4h4M9 11h7M9 15h7', cx: 'M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5', graf: 'M4 20V10M10 20V4M16 20v-7M21 20H3', voto: 'M4 11h16v10H4zM8 11V3h8v8M10 6l1.5 1.5L14 5M9 14h6', estr: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z', selo: 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13l-2 8 5-3 5 3-2-8', casa: 'M3 11l9-8 9 8M5 9.500V21h5v-6h4v6h5V9.500', sino: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4M12 2v3', rosto: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9v2M15 9v2M12 9v4h-1M9 15.5c2 1.500 4 1.500 6 0', livro: 'M12 6C10 4 7 4 3 4v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', caneta: 'M4 18l1-5L15 3l4 4L9 17zM12 6l4 4M4 22h16', bolo: 'M4 21v-8h16v8M2 21h20M4 16.500c2 2 4 2 5.300 0 1.400 2 4 2 5.400 0 1.300 2 3.300 2 5.300 0M8 13V9M12 13V9M16 13V9M8 6V4M12 6V4M16 6V4', prato: 'M7 3v7M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-3 1-3 9 0 10v8M17 3v10', sair: 'M10 4H4v16h6M15 8l5 4-5 4M20 12H9' };
 const I = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 let eu = null, T = {}, V = { m: 'irmao', s: 'home' }, vez = 0, tm;
@@ -65,9 +66,9 @@ function lista(e, adm) {
 const IR = {
   home() {
     const l = T.eventos.filter((e) => e.status != 'rascunho' && e.data >= hoje()), e = l[0], r = e && minha(e.id)?.resposta;
-    return `<h1 style="margin-bottom:14px">Olá, Ir∴ ${esc(eu.nome.split(' ')[0])}</h1>${e ? `<button class="hero" data-a="ir" data-s="ev" data-id="${e.id}"><strong style="max-width:100%">${esc(e.nome)}</strong><span style="max-width:100%">${DL(e.data)}, ${H(e.sessao_hora || e.hora)}</span><em>${r ? (r == 'N' ? 'Você não vai' : 'Você confirmou: ' + BG[r]) : 'Toque para ver quem vai'}</em></button>` : '<p>Nenhum encontro marcado.</p>'}
+    return `<div class="ola"><span>Bem-vindo</span><h1>Ir∴ ${esc(eu.nome)}</h1><span>Cavaleiros de Adonhiram nº 204</span></div>${e ? `<button class="hero" data-a="ir" data-s="ev" data-id="${e.id}"><strong style="max-width:100%">${esc(e.nome)}</strong><span style="max-width:100%">${DL(e.data)}, ${H(e.sessao_hora || e.hora)}</span><em>${r ? (r == 'N' ? 'Você não vai' : 'Você confirmou: ' + BG[r]) : 'Toque para ver quem vai'}</em></button>` : '<p class="hero" style="margin:0">Nenhum encontro marcado.</p>'}
     ${l.slice(1).map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span></div><button class="btn s" data-a="ir" data-s="ev" data-id="${e.id}">Ver</button></div>`).join('')}
-    ${X.casa.map((f) => f()).join('')}<div class="rowb" style="margin-top:22px">${instalado() ? '' : `<button class="btn s" data-a="instalar">${I('cel')}Como instalar</button>`}<button class="btn s" data-a="sair">${I('sair')}Sair</button></div>`;
+    <div class="tiles">${[...X.mini.map((f) => f()), instalado() ? null : { i: 'cel', t: 'Como instalar', a: 'data-a="instalar"' }, { i: 'sair', t: 'Sair', a: 'data-a="sair"' }].filter(Boolean).map((x) => `<button class="tile" ${x.a}>${I(x.i)}<span>${x.t}</span>${x.s ? `<small>${x.s}</small>` : ''}${x.b ? `<i>${x.b}</i>` : ''}</button>`).join('')}</div>`;
   },
   ev() {
     const e = ev(V.id); if (!e) return voltar('home') + '<p>Evento não encontrado.</p>';
@@ -89,7 +90,7 @@ const IR = {
     : `${vis.length ? `<label for="cv">Irmão que você já levou</label><select id="cv" data-c="gvis">${opt([['', 'Novo visitante'], ...vis.map((v) => [v.id, v.nome])])}</select>` : ''}<form data-f="convidado"><label for="cn">Nome</label><input id="cn" required maxlength="120"><label for="cg">Grau</label><select id="cg">${opt(GR.slice(0, 4).map((x) => [x, x]), 'Mestre')}</select><label for="cl">Loja</label><input id="cl" maxlength="120" placeholder="Nome e número da Loja">${part}<label class="chk"><input type="checkbox" id="ck">O visitante autoriza guardar nome, grau e Loja para as próximas visitas</label>${paga}<button class="btn p w">Incluir na lista</button></form>`}`;
   },
 };
-const MN = [['eventos', 'cal', 'Sessões e eventos'], ['bebidas', 'copo', 'Geladeira'], ['contas', 'conta', 'Contas e faturas'], ['caixa', 'cx', 'Caixa'], ['trabalhos', 'conta', 'Trabalhos'], ['certs', 'selo', 'Presenças e certificados'], ['votacoes', 'voto', 'Votações'], ['visitantes', 'gente', 'Visitantes'], ['relat', 'graf', 'Relatórios'], ['gestoes', 'selo', 'Gestões'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações']];
+const MN = [['eventos', 'cal', 'Sessões e eventos'], ['bebidas', 'copo', 'Geladeira'], ['contas', 'conta', 'Contas e faturas'], ['caixa', 'cx', 'Caixa'], ['trabalhos', 'conta', 'Trabalhos'], ['certs', 'selo', 'Presenças e certificados'], ['votacoes', 'voto', 'Enquetes'], ['visitantes', 'gente', 'Visitantes'], ['relat', 'graf', 'Relatórios'], ['gestoes', 'selo', 'Gestões'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações']];
 const menuDe = () => (eu.adm ? MN : MN.filter((m) => m[0] == 'certs'));
 const AD = {
   eventos: () => `<h1>Sessões e eventos</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="form">${I('mais')}Nova sessão ou evento</button></div>${T.eventos.slice().reverse().map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span><br>${TAG[e.status]}</div><button class="btn s" data-a="ir" data-s="evd" data-id="${e.id}">Abrir</button></div>`).join('') || '<p>Nenhum evento cadastrado. Comece pela próxima sessão.</p>'}`,
@@ -111,17 +112,19 @@ const AD = {
 
 const saida = (alt) => `<img class="arte" id="arte" alt="${esc(alt)}"><p id="aviso" class="bad"></p><div class="rowb" id="saida" hidden><button class="btn p" data-a="enviar" data-t="jpg">Enviar imagem</button><button class="btn p" data-a="enviar" data-t="pdf">Enviar PDF</button><button class="btn" data-a="baixar" data-t="pdf">Baixar PDF</button><button class="btn" data-a="baixar" data-t="jpg">Baixar JPG</button><button class="btn" data-a="baixar" data-t="png">Baixar PNG</button></div>`;
 function login() {
-  $('#topo').hidden = true; const n = V.novo;
+  $('#topo').hidden = true; document.body.className = ''; const n = V.novo;
   const t = n && V.cod, pin = (id, l, k) => `<label for="${id}">${l}</label><input id="${id}" class="pin" type="password" inputmode="numeric" autocomplete="${k}-password" required maxlength="6">`;
   app.innerHTML = `<main class="login"><img alt="Brasão da Loja Cavaleiros de Adonhiram 204" src="img/brasao.webp"><h1 style="margin-top:14px">${t ? 'Crie o seu PIN' : 'Ágapes 204'}</h1>${t ? '<p>A senha inicial serviu só para esta etapa. Escolha 6 números que só você saiba.</p>' : n ? '' : acesso.botao()}<form data-f="login"><label for="cim">CIM</label><input id="cim" inputmode="numeric" autocomplete="username" required maxlength="8" value="${esc(V.cim || '')}"${t ? ' readonly' : ''}>${n && !t ? '<label for="cod">Código recebido</label><input id="cod" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12">' : ''}${pin('pin', n ? 'PIN novo, 6 números' : 'PIN ou senha inicial', n ? 'new' : 'current')}${n ? pin('pin2', 'Repita o PIN', 'new') : ''}<button class="btn p w">${n ? 'Criar acesso' : 'Entrar'}</button></form><button class="btn w" data-a="novo">${n ? 'Voltar' : 'Tenho um código ou esqueci o PIN'}</button></main>`;
 }
 const PAI = { evd: 'eventos', form: 'eventos', arte: 'eventos', cod: 'acessos' }, CAR = { form: async () => { const e = ev(V.id); if (e) await pegaConvite(e); } }, ARTES = {};
 const tela = (q) => (CAR[V.s] && !V.ok ? '<p class="cg">Carregando...</p>' : q[V.s]());
+const NAV = [['home', 'casa', 'Início'], ['gel', 'copo', 'Geladeira'], ['pagar', 'pix', 'Pagar', ['pix']], ['enqs', 'voto', 'Enquetes', ['vot']], ['conta', 'conta', 'Conta']];
 function draw(topo) {
   if (!eu) return login();
+  document.body.className = V.m == 'irmao' ? (V.s == 'home' ? 'nb ini' : 'nb') : '';
   $('#topo').hidden = false; $('#visao').hidden = !eu.adm && !eu.chanceler;
   $('#visao').innerHTML = [['irmao', 'Irmão'], ['adm', eu.adm ? 'Adm' : 'Chanceler']].map(([k, t]) => `<button data-a="visao" data-m="${k}" aria-pressed="${V.m == k}">${t}</button>`).join('');
-  if (V.m == 'irmao') app.innerHTML = `<main class="ph">${tela(IR)}</main>`;
+  if (V.m == 'irmao') app.innerHTML = `<main class="ph">${tela(IR)}</main><nav class="nav" aria-label="Atalhos">${NAV.map(([k, i, t, f]) => `<button data-a="ir" data-s="${k}"${V.s == k || f?.includes(V.s) ? ' aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}</nav>`;
   else { const c = PAI[V.s] || V.s; app.innerHTML = `<button class="ham" data-a="ham" aria-expanded="false">${I('menu')}Menu: ${MN.find((m) => m[0] == c)[2]}</button><div class="adm"><nav class="side" aria-label="Menu do administrador">${menuDe().map((m) => `<button data-a="ir" data-s="${m[0]}" aria-current="${m[0] == c}">${I(m[1])}${m[2]}</button>`).join('')}</nav><main class="main">${tela(AD)}</main></div>`; }
   if (topo) scrollTo(0, 0);
   if (ARTES[V.s] && !(CAR[V.s] && !V.ok)) montar();
@@ -224,9 +227,9 @@ navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.evento
 A.instalar = convidaInstalar;
 A.tentar = () => location.reload();
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { $('#gbox').hidden = !el.value || GR.includes(el.value); $('#gmin').innerHTML = opt(quem(el.value), 'Aprendiz'); } };
-const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, cota, saida, preco, ehAdm, texto, casa: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
+const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, cota, saida, preco, ehAdm, texto, A, mini: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
 let alertas, acesso;
-for (const m of [modGestao, modFinancas, modVida, modAlertas, modAcesso]) { const x = m(X); if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
+for (const m of [modGestao, modFinancas, modEnquete, modVida, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
 let usuario;
 db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
