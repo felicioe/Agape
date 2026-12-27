@@ -3,8 +3,9 @@ export function modMensagens(X) {
   const { db, $, esc, ok, rpc, I, ask, toast, faz, voltar, recarrega } = X;
   const GRUPOS = [['Para o aniversariante', 'Vai só para o irmão, às 9h, no dia dele.', { aniversario: 'Aniversário', casamento: 'Aniversário de casamento', iniciacao: 'Aniversário de iniciação', assinatura: 'Frase final das três mensagens' }],
     ['Para os demais irmãos', 'Vai para todos, às 9h, quando há alguma data no dia.', { lembrete: 'Lembrete para parabenizar' }],
-    ['Listas de presença', 'Vai para quem ainda não respondeu.', { abertura: 'Lista aberta', prazo: 'Véspera do prazo' }]];
-  const NOME = Object.assign({}, ...GRUPOS.map((g) => g[2])), CAMPO = { irmao: ['Nome do irmão', 'Ir∴ João'], anos: ['Quantos anos', '10 anos'], datas: ['Quem faz aniversário', 'Ir∴ João da Silva; cunhada Maria (Ir∴ Pedro Souza)'], evento: ['Nome do evento', 'Sessão e ágape'], data: ['Data do evento', '18/03'], prazo: ['Prazo', '16/03'] };
+    ['Listas de presença', 'Vai para quem ainda não respondeu.', { abertura: 'Lista aberta', prazo: 'Véspera do prazo' }],
+    ['Geladeira', 'Vai para quem entrou na divisão de uma garrafa.', { divisao: 'Bebida dividida' }]];
+  const NOME = Object.assign({}, ...GRUPOS.map((g) => g[2])), CAMPO = { irmao: ['Nome do irmão', 'Ir∴ João'], anos: ['Quantos anos', '10 anos'], datas: ['Quem faz aniversário', 'Ir∴ João da Silva; cunhada Maria (Ir∴ Pedro Souza)'], evento: ['Nome do evento', 'Sessão e ágape'], data: ['Data do evento', '18/03'], prazo: ['Prazo', '16/03'], quem: ['Quem dividiu', 'Ir∴ João da Silva'], bebida: ['Bebida', 'Refrigerante 2 L'], valor: ['Parte de cada um', 'R$ 5,00'] };
   const msg = (k) => (X.T.msgs || []).find((m) => m.chave == k), troca = (t) => String(t || '').replace(/\{([a-z]+)\}/g, (a, k) => CAMPO[k]?.[1] ?? a);
   const previa = (k, ti, tx) => { const fim = /^(aniversario|casamento|iniciacao)$/.test(k) ? msg('assinatura')?.texto : ''; return `<div class="pus"><img alt="" src="img/icone-192.png"><div><b>${esc(troca(ti) || 'Ágapes 204')}</b><span>${esc([troca(tx), fim].filter(Boolean).join(' '))}</span></div></div>`; };
   const muda = (m) => m.texto != m.padrao_texto || m.titulo != m.padrao_titulo, mostra = () => { $('#mpv').innerHTML = previa(X.V.id, $('#mti')?.value, $('#mtx').value); $('#mct').textContent = `${$('#mtx').value.length} de 300 letras`; };

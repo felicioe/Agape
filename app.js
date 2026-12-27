@@ -285,7 +285,7 @@ async function entrar(sessao) {
   try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = dono = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(alertas.sugere).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); const q = new URLSearchParams(location.search); abreEvento(q.get('evento'), q.get('tela')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
 }
 // Toque no alerta: abre direto o evento.
-function abreEvento(id, tela) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); if (eu && tela == 'aniv') return A.ir({ s: 'aniv' }); }
+function abreEvento(id, tela) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); if (eu && /^(aniv|conta)$/.test(tela)) return A.ir({ s: tela }); }
 navigator.serviceWorker?.addEventListener('message', (e) => { if ((e.data?.evento || e.data?.tela) && eu && !$('#dlg').open) faz(async () => { V = { m: 'irmao', s: 'home' }; await recarrega(); abreEvento(e.data.evento, e.data.tela); }); });
 A.instalar = convidaInstalar;
 A.site = () => { window.open(SITE, '_blank', 'noopener'); };
