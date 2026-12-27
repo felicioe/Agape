@@ -26,8 +26,7 @@ async function deIMG(f){const u=URL.createObjectURL(f);try{const i=await abre(u)
 async function deDOCX(f){await script('lib/mammoth-1.8.0.js');const h=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{styleMap:['u => u',"p[style-name='app centro'] => p.centro:fresh","p[style-name='app direita'] => p.direita:fresh","p[style-name='Title'] => h1.centro:fresh","p[style-name='Subtitle'] => h3.centro:fresh"],transformDocument:mammoth.transforms.paragraph(e=>!e.numbering&&(!e.styleName||/^(normal|body text)/i.test(e.styleName))&&(e.alignment=='center'||e.alignment=='right')?{...e,styleId:'app',styleName:e.alignment=='center'?'app centro':'app direita'}:e)})).value;return new DOMParser().parseFromString(h,'text/html').body}
 export const LE={docx:deDOCX,docm:deDOCX,dotx:deDOCX,odt:deODT,ott:deODT,rtf:deRTF,txt:deTXT,jpg:deIMG,jpeg:deIMG,png:deIMG};
 export async function emPDFtr(f,x,titulo,autor){
- const raiz=await LE[x](f);await script('lib/pdfmake-0.2.10.js');
- if(!fontes){const n=['trabalho.ttf','trabalho-Bold.ttf','trabalho-Italic.ttf','trabalho-BoldItalic.ttf'],b=await Promise.all(n.map(x=>b64('fontes/'+x)));fontes=Object.fromEntries(n.map((x,i)=>[x,b[i]]))}
+ const raiz=await LE[x](f);
  const inl=(n,st={})=>[...n.childNodes].flatMap(c=>{if(c.nodeType==3)return c.data?[{text:c.data,...st}]:[];const t=c.nodeName;if(t=='BR')return[{text:'\n'}];if(t=='IMG')return[];return inl(c,{...st,...(/^(STRONG|B)$/.test(t)?{bold:true}:/^(EM|I)$/.test(t)?{italics:true}:t=='U'?{decoration:'underline'}:t=='SUP'?{sup:true,fontSize:8}:{})})});
  const imgs=n=>[...n.querySelectorAll('img')].filter(i=>/^data:image\/(png|jpe?g);/.test(i.src)).map(i=>({image:i.src,fit:[440,640],alignment:'center',margin:[0,6,0,8]}));
  const bl=n=>[...n.children].flatMap(e=>{const t=e.nodeName,al=e.classList.contains('centro')?'center':e.classList.contains('direita')?'right':null;
@@ -37,7 +36,12 @@ export async function emPDFtr(f,x,titulo,autor){
   if(t=='TABLE'){const L=[...e.rows],w=Math.max(...L.map(l=>[...l.cells].reduce((a,c)=>a+c.colSpan,0)));const ocup={};return[{table:{widths:Array(w).fill('*'),body:L.map((l,y)=>{const o=Array(w).fill(null);let x=0;for(let q=0;q<w;q++)if(ocup[y+','+q])o[q]={};for(const c of l.cells){while(x<w&&o[x])x++;if(x>=w)break;o[x]={stack:c.children.length?bl(c):[{text:inl(c)}],colSpan:Math.min(c.colSpan,w-x),rowSpan:Math.min(c.rowSpan,L.length-y)};for(let a=0;a<o[x].rowSpan;a++)for(let b=0;b<o[x].colSpan;b++)if(a||b){if(!a)o[x+b]={};else ocup[(y+a)+','+(x+b)]=1}x+=c.colSpan}return o.map(z=>z||{text:''})})},margin:[0,4,0,10]}]}
   return bl(e)});
  const corpo=bl(raiz);if(!corpo.length)throw 0;
- return new Promise((ok,no)=>{try{const tm=setTimeout(no,60000);pdfMake.createPdf({pageSize:'A4',pageMargins:[72,64,72,64],info:{title:titulo,author:autor},content:corpo,defaultStyle:{font:'T',fontSize:11.5,lineHeight:1.3},footer:(a,b)=>({text:`${a} de ${b}`,alignment:'center',fontSize:9,margin:[0,20,0,0]})},null,{T:{normal:'trabalho.ttf',bold:'trabalho-Bold.ttf',italics:'trabalho-Italic.ttf',bolditalics:'trabalho-BoldItalic.ttf'}},fontes).getBlob(b=>{clearTimeout(tm);ok(b)})}catch(e){no(e)}})}
+ return pdfDe({pageMargins:[72,64,72,64],info:{title:titulo,author:autor},content:corpo,defaultStyle:{font:'T',fontSize:11.5,lineHeight:1.3},footer:(a,b)=>({text:`${a} de ${b}`,alignment:'center',fontSize:9,margin:[0,20,0,0]})})}
+// Gera o PDF com as fontes do app.
+export async function pdfDe(doc){
+ await script('lib/pdfmake-0.2.10.js');
+ if(!fontes){const n=['trabalho.ttf','trabalho-Bold.ttf','trabalho-Italic.ttf','trabalho-BoldItalic.ttf'],b=await Promise.all(n.map(x=>b64('fontes/'+x)));fontes=Object.fromEntries(n.map((x,i)=>[x,b[i]]))}
+ return new Promise((ok,no)=>{try{const tm=setTimeout(no,60000);pdfMake.createPdf({pageSize:'A4',...doc},null,{T:{normal:'trabalho.ttf',bold:'trabalho-Bold.ttf',italics:'trabalho-Italic.ttf',bolditalics:'trabalho-BoldItalic.ttf'}},fontes).getBlob(b=>{clearTimeout(tm);ok(b)})}catch(e){no(e)}})}
 
 // Assinatura: tira o fundo claro da foto e recorta a sobra.
 export async function limpa(f){const u=URL.createObjectURL(f);try{const i=await abre(u),k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,i.width*k|0);c.height=Math.max(1,i.height*k|0);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,c.width,c.height);const m=g.getImageData(0,0,c.width,c.height),d=m.data,h=new Uint32Array(256);let n=0;

@@ -28,7 +28,7 @@ export function modCaixa(X) {
   const acao = async (msg, fn, p, s = 'caixa') => { await rpc(fn, p); X.V = { m: 'adm', s, mes: X.V.mes }; await recarrega(1); toast(msg); };
   const data = (id, v) => `<label for="${id}">Data no extrato do banco</label><input id="${id}" type="date" required max="${hoje()}"${ini() ? ` min="${ini().data}"` : ''} value="${v || hoje()}">`;
   return {
-    PAI: { cxnovo: 'caixa', cxd: 'caixa', cxconf: 'caixa', cxsaldo: 'caixa', cxext: 'caixa' }, CAR: { cxext: lerExt, caixa: ler, cxnovo: ler, cxd: ler, cxconf: ler, cxsaldo: ler },
+    PAI: { cxnovo: 'caixa', cxd: 'caixa', cxconf: 'caixa', cxsaldo: 'caixa', cxext: 'caixa', cxpdf: 'caixa' }, CAR: { cxext: lerExt, caixa: ler, cxnovo: ler, cxd: ler, cxconf: ler, cxsaldo: ler },
     AD: {
       caixa() {
         const s0 = ini(), g = grupos(), h = hoje().slice(0, 7); if (!s0) return `<h1>Caixa do Ágape</h1><p>Comece pelo saldo da conta do Ágape em uma data. Depois, lance os depósitos e os pagamentos a partir dela.</p><button class="btn p w" data-a="ir" data-s="cxsaldo">Informar saldo inicial</button>${g.length ? `<h2>Já lançados</h2>${g.slice().reverse().map(linha).join('')}` : ''}`;
@@ -38,8 +38,9 @@ export function modCaixa(X) {
         <div class="rowb"><button class="btn" data-a="ir" data-s="cxconf">Conferir com o banco${pend ? ` (${pend})` : ''}</button><button class="btn" data-a="ir" data-s="cxext">Extrato do banco${X.T.cxe.some((x) => !x.ignorado) ? ` (${X.T.cxe.filter((x) => !x.ignorado).length})` : ''}</button><button class="btn" data-a="ir" data-s="cxsaldo">Saldo inicial</button></div>
         <label for="cxm">Extrato de</label><select id="cxm" data-c="cxmes">${opt(ms.map((k) => [k, mesN(k)]), m)}</select>
         <div class="kp"><div><b class="ok">${R(ent)}</b>entradas</div><div><b class="bad">${R(-sai || 0)}</b>saídas</div><div><b>${R(fim)}</b>saldo final</div></div>
-        ${l.slice().reverse().map(linha).join('') || '<p>Nenhum lançamento neste mês.</p>'}<div class="li"><span>${s0.data.slice(0, 7) == m ? `Saldo inicial em ${DA(s0.data)}` : 'Saldo do mês anterior'}</span><b class="v">${R(abre)}</b></div>`;
+        ${l.slice().reverse().map(linha).join('') || '<p>Nenhum lançamento neste mês.</p>'}<div class="li"><span>${s0.data.slice(0, 7) == m ? `Saldo inicial em ${DA(s0.data)}` : 'Saldo do mês anterior'}</span><b class="v">${R(abre)}</b></div><button class="btn w" data-a="cxpdf">Extrato do mês em PDF</button>`;
       },
+      cxpdf: () => `${voltar('caixa')}<h1>Extrato do mês</h1><p>${mesN(X.V.mes)}</p>${X.botoesPDF()}<p class="sm mut">O PDF traz os nomes de quem depositou e recebeu. Pense nisso antes de enviar ao grupo.</p>`,
       cxsaldo() { const s = ini(); return `${voltar('caixa')}<h1>Saldo inicial</h1><p>Informe o saldo que a conta do Ágape tinha no banco no início do dia escolhido. Os lançamentos contam a partir dessa data.</p><form data-f="cxsaldo"><label for="csd">Data</label><input id="csd" type="date" required max="${hoje()}" value="${s?.data || hoje()}"><label for="csv">Saldo</label><input id="csv" inputmode="decimal" required value="${s ? String((+s.valor).toFixed(2)).replace('.', ',') : ''}"><button class="btn p w">Salvar saldo inicial</button></form>`; },
       cxnovo() {
         const xe = X.V.ext && X.T.cxe.find((x) => x.id == X.V.ext), dep = X.V.k != 'pagamento', at = X.T.irmaos.filter((i) => i.ativo), ev = X.T.eventos.filter((e) => e.tem_agape && /aberto|fechado/.test(e.status));
@@ -78,6 +79,7 @@ export function modCaixa(X) {
       async cxconf() { const d = $('#ccd').value, r = await rpc('conferir_saldo', { p_data: d, p_saldo: num($('#ccv').value) }); X.V = { m: 'adm', s: 'cxconf', dt: d, dif: +r }; await recarrega(1); },
     },
     A: {
+      async cxpdf() { const m = $('#cxm').value, g = grupos(), antes = g.filter((x) => x.data.slice(0, 7) < m).pop(), l = g.filter((x) => x.data.slice(0, 7) == m), abre = antes ? antes.saldo : +ini().valor; await X.contasDoMes(mesN(m), m, abre, l.length ? l.at(-1).saldo : abre, l.map((x) => ({ data: x.data, valor: x.valor, t: titulo(x), sub: sub(x) }))); X.V = { m: 'adm', s: 'cxpdf', mes: m }; X.draw(1); },
       async cxliga(b) { await rpc('ligar_extrato', { p_id: b.id, p_grupo: b.k }); X.V.imp = null; await recarrega(); toast('Conferido com o extrato.'); },
       cxquita(b) { const x = X.T.cxe.find((y) => y.id == b.id), p = X.T.pds.find((y) => y.id == b.k && y.irmao_id == b.i); ask(`Dar baixa em ${p.titulo}, do Ir∴ ${pe(p.irmao_id).nome}?`, 'Dar baixa', () => faz(async () => { await rpc('lancar_extrato', { p_id: x.id, p_irmao: p.irmao_id, p_terceiro: null, p_descricao: null, p_categoria: p.tipo == 'fatura' ? 'geladeira' : 'refeicoes', p_evento: null, p_itens: [{ tipo: p.tipo, id: p.id }] }); X.V.imp = null; await recarrega(); toast('Baixa registrada e conferida.'); })); },
       async cxignora(b) { await rpc('ignorar_extrato', { p_id: b.id, p_sim: !!b.k }); await recarrega(); toast(b.k ? 'Linha ignorada.' : 'Linha de volta.'); },
