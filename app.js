@@ -222,6 +222,7 @@ const F = {
     const novo = !V.id; let id = V.id; if (novo) id = ok(await db.from('eventos').insert(o).select('id').single()).id; else ok(await db.from('eventos').update(o).eq('id', id)); V.id = id;
     for (const [t, l, ant] of [['evento_trabalhos', tr, T.trab], ['evento_compras', co, T.comp]]) { const velhos = ant.filter((x) => x.evento_id == id).map((x) => x.id); if (l.length) ok(await db.from(t).insert(l.map((x) => ({ ...x, evento_id: id })))); if (velhos.length) ok(await db.from(t).delete().in('id', velhos)); }
     if (ant && 'convite_arquivo' in o) await db.storage.from('convites').remove([ant]);
+    if (V.ag) { await rpc('vincular_agenda', { p_id: V.ag, p_evento: id }); V.ag = null; } // lista criada a partir de uma data da agenda
     V = { m: 'adm', s: 'evd', id }; await recarrega(1); toast(novo ? 'Salvo como rascunho. Confira e abra a lista.' : 'Alterações salvas.');
   },
 };
