@@ -118,3 +118,9 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 ## A Loja e nominata
 
 - `loja` (uma linha) e `nominata` são informativas. `gravar_nominata(p_inicio, p_fim, p_itens)` troca todos os cargos da gestão. Assinaturas e acesso de adm continuam em `gestoes`.
+
+## Família e datas
+
+- `familiares`: esposa, filhos, pais e outros, só com dia e mês. `mostrar=false` some da lista e dos avisos; só o próprio irmão e os administradores veem. `irmaos_datas`: casamento, iniciação e Loja da iniciação.
+- O irmão altera a própria família; o adm, a de todos (RLS).
+- `app.datas_do_dia(data)` junta tudo para o aviso das 9h. O aviso não leva o nome dos filhos.

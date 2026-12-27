@@ -28,6 +28,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | `financas.js` | geladeira, conta corrente, faturas, Pix, pagamentos, caixa |
 | `agenda.js` | agenda da Loja e do GOSC, importação de datas |
 | `loja.js` | dados da Loja, nominata e importação dos cargos |
+| `aniver.js` | aniversários, família do irmão, casamento e iniciação |
 | `enquete.js` | enquetes com ícones, voto e resultado |
 | `vida.js` | avaliação, frequência, aniversariantes, relatórios |
 | `acesso.js` | senha provisória e entrada com Face ID ou digital |

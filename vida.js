@@ -1,17 +1,15 @@
-// Avaliação do cardápio, presença, aniversariantes e relatórios.
+// Avaliação do cardápio, presença e relatórios.
 export function modVida(X) {
   const { db, $, esc, hoje, D, DL, toast, rpc, ok, pe, ev, voltar, recarrega } = X;
   const barra = (n, t) => `<div class="stp"><i style="width:${t ? (n / t) * 100 : 0}%"></i></div>`;
   const falta = () => X.T.eventos.filter((e) => /fechado|encerrado/.test(e.status) && e.data <= hoje() && !X.T.avFeitas.has(e.id) && X.T.priv[X.minha(e.id)?.id]?.veio_agape).pop();
-  const anivs = (m) => X.T.irmaos.filter((i) => i.ativo && i.aniv_mes == m).sort((x, y) => x.aniv_dia - y.aniv_dia), d2 = (n) => String(n).padStart(2, '0'), ehHoje = (i) => hoje().slice(5) == `${d2(i.aniv_mes)}-${d2(i.aniv_dia)}`;
-  X.mini.push(() => { const a = X.T.avFeitas && falta(); return a ? { i: 'prato', t: 'Como foi a comida?', b: 'Avalie', a: `data-a="ir" data-s="aval" data-id="${a.id}"` } : null; }, () => ({ i: 'bolo', t: 'Aniversários', b: X.T.irmaos.some((i) => i.ativo && ehHoje(i)) ? 'Hoje' : '', a: 'data-a="ir" data-s="aniv"' }));
+  X.mini.push(() => { const a = X.T.avFeitas && falta(); return a ? { i: 'prato', t: 'Como foi a comida?', b: 'Avalie', a: `data-a="ir" data-s="aval" data-id="${a.id}"` } : null; });
   return {
     CAR: {
-      home: async () => { const [, f, p] = await Promise.all([X.enq(), db.from('avaliacoes_feitas').select('evento_id'), rpc('pendencias')]); X.T.avFeitas = new Set(ok(f).map((x) => x.evento_id)); X.T.pend = p; },
+      home: async () => { const [, f, p] = await Promise.all([X.enq(), db.from('avaliacoes_feitas').select('evento_id'), rpc('pendencias'), X.datas()]); X.T.avFeitas = new Set(ok(f).map((x) => x.evento_id)); X.T.pend = p; },
       freq: async () => { X.T.freq = await rpc('frequencia'); }, relat: async () => { const [f, m] = await Promise.all([rpc('frequencia'), rpc('media_avaliacoes')]); X.T.freq = f; X.T.med = m; },
     },
     IR: {
-      aniv() { const m = +hoje().slice(5, 7), n = (m % 12) + 1, M = (k) => new Date(2024, k - 1, 1).toLocaleDateString('pt-BR', { month: 'long' }), l = (k) => `<h2 style="text-transform:capitalize">${M(k)}</h2>${anivs(k).map((i) => `<div class="li" style="justify-content:flex-start"><b class="v" style="min-width:58px">${d2(i.aniv_dia)}/${d2(k)}</b><div>Ir∴ ${esc(i.nome)}${ehHoje(i) ? ' <span class="tag g">Hoje</span>' : ''}</div></div>`).join('') || '<p>Nenhum aniversário.</p>'}`; return `${voltar('home')}<h1>Aniversários</h1>${l(m)}${l(n)}`; },
       aval() { const e = ev(X.V.id); return `${voltar('home')}<h1>Como foi a comida?</h1><p>${esc(e.nome)}, ${DL(e.data)}<br><span class="mut">${esc(e.cardapio.join(', '))}</span></p><div class="nts">${['Ótima', 'Boa', 'Regular', 'Fraca', 'Ruim'].map((t, i) => `<button data-a="nota" data-n="${5 - i}"><b>${5 - i}</b>${t}</button>`).join('')}</div><p class="mut">A avaliação é anônima.</p>`; },
       freq() { const f = X.T.freq[0] || {}, l = (t, n, m) => `<div style="margin:14px 0"><div style="display:flex;justify-content:space-between"><span>${t}</span><b>${n || 0} de ${m || 0}</b></div>${barra(n, m)}</div>`, m = (X.eu.adm ? X.T.freq.find((x) => x.irmao_id == X.eu.id) : f) || {}; return `${voltar('home')}<h1>Minha presença em ${hoje().slice(0, 4)}</h1>${l('Sessões', m.sessoes, m.total_sessoes)}${l('Ágapes', m.agapes, m.total_agapes)}<p class="mut">Só você e os administradores veem estes números. Contam os encontros registrados no app.</p>`; },
     },

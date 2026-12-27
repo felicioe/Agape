@@ -6,6 +6,7 @@ import { modVida } from './vida.js';
 import { modEnquete } from './enquete.js';
 import { modAgenda } from './agenda.js';
 import { modLoja } from './loja.js';
+import { modAniver } from './aniver.js';
 import { modAlertas } from './alertas.js';
 import { modAcesso } from './acesso.js';
 import { instalado, convidaInstalar } from './instalar.js';
@@ -227,17 +228,17 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && eu
 
 async function entrar(sessao) {
   if (!sessao) { eu = null; T = {}; fundo = null; V = { m: 'irmao', s: 'home' }; return login(); }
-  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(alertas.sugere).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); abreEvento(new URLSearchParams(location.search).get('evento')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
+  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(alertas.sugere).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); const q = new URLSearchParams(location.search); abreEvento(q.get('evento'), q.get('tela')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
 }
 // Toque no alerta: abre direto o evento.
-function abreEvento(id) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); }
-navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.evento && eu && !$('#dlg').open) faz(async () => { V = { m: 'irmao', s: 'home' }; await recarrega(); abreEvento(e.data.evento); }); });
+function abreEvento(id, tela) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); if (eu && tela == 'aniv') return A.ir({ s: 'aniv' }); }
+navigator.serviceWorker?.addEventListener('message', (e) => { if ((e.data?.evento || e.data?.tela) && eu && !$('#dlg').open) faz(async () => { V = { m: 'irmao', s: 'home' }; await recarrega(); abreEvento(e.data.evento, e.data.tela); }); });
 A.instalar = convidaInstalar;
 A.tentar = () => location.reload();
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { $('#gbox').hidden = !el.value || GR.includes(el.value); $('#gmin').innerHTML = opt(quem(el.value), 'Aprendiz'); } };
 const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, cota, saida, preco, ehAdm, texto, A, mini: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
 let alertas, acesso;
-for (const m of [modGestao, modFinancas, modAgenda, modEnquete, modVida, modLoja, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
+for (const m of [modGestao, modFinancas, modAgenda, modEnquete, modVida, modAniver, modLoja, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
 let usuario;
 db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);

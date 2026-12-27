@@ -28,7 +28,7 @@ export function modAlertas(X) {
     if (!app() || +e > Date.now()) return;
     await new Promise((k) => setTimeout(k, Math.max(0, 2700 - performance.now())));
     const d = $('#dlg'); if (d.open || !X.eu || X.V.s != 'home') return;
-    d.innerHTML = '<form method="dialog" class="inst"><img alt="" src="img/icone-192.png" width="84" height="84"><h2>Receba os avisos da Loja</h2><p>Lista aberta, último dia para responder e aniversários dos irmãos.</p><button class="btn p w" type="button" data-a="alligar">Ligar alertas</button><p class="sm mut">Na pergunta do celular, toque em Permitir.</p><button class="btn w" value="depois">Agora não</button></form>';
+    d.innerHTML = '<form method="dialog" class="inst"><img alt="" src="img/icone-192.png" width="84" height="84"><h2>Receba os avisos da Loja</h2><p>Lista aberta, último dia para responder e aniversários.</p><button class="btn p w" type="button" data-a="alligar">Ligar alertas</button><p class="sm mut">Na pergunta do celular, toque em Permitir.</p><button class="btn w" value="depois">Agora não</button></form>';
     d.returnValue = ''; d.onclose = () => { d.onclose = null; if (d.returnValue != 'ligou') escolha(Date.now() + 3 * 864e5); }; d.showModal();
   };
 
@@ -38,7 +38,7 @@ export function modAlertas(X) {
     confere, desliga, sugere,
     CAR: { alertas: confere },
     IR: {
-      alertas: () => `${voltar('home')}<h1>Alertas no celular</h1><p>Você recebe um aviso quando uma lista abrir, outro um dia antes do prazo, se ainda não tiver respondido, e um nos aniversários dos irmãos.</p>${falha && !on ? `<p class="note"><b>Não foi possível ligar.</b><br>${X.esc(falha)}</p>` : ''}${
+      alertas: () => `${voltar('home')}<h1>Alertas no celular</h1><p>Você recebe um aviso quando uma lista abrir, outro um dia antes do prazo, se ainda não tiver respondido, e um nos aniversários, casamentos e iniciações.</p>${falha && !on ? `<p class="note"><b>Não foi possível ligar.</b><br>${X.esc(falha)}</p>` : ''}${
         on ? `<p class="ok"><b>${situacao()}.</b></p><button class="btn p w" data-a="altestar">Enviar um teste</button><button class="btn w" data-a="aldesligar">Desligar alertas</button>`
         : ios && !app() ? '<h2>Primeiro, instale o app</h2><p>No iPhone, os alertas só funcionam com o app na Tela de Início.</p><ol><li>Abra este endereço no Safari.</li><li>Toque em Compartilhar.</li><li>Toque em "Adicionar à Tela de Início".</li><li>Abra o app pelo ícone novo e volte a esta tela.</li></ol>'
         : !da() ? `<p><b>Este navegador não recebe alertas.</b> ${ios ? 'Atualize o iPhone para o iOS 16.4 ou mais novo.' : 'Abra o app no Chrome.'}</p>`
