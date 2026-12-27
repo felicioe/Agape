@@ -5,7 +5,10 @@ const dt=s=>new Date(s+'T12:00'),D=s=>dt(s).toLocaleDateString('pt-BR',{day:'2-d
 const dl=s=>dt(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),hh=h=>h.slice(0,5).replace(':','h');
 export async function arte(d){
  const img=await abre(d.fundo);try{await Promise.all(['400 40px "Crimson Text"','700 40px "Crimson Text"'].map(f=>document.fonts.load(f)))}catch{}
- const c=document.createElement('canvas');c.width=2480;c.height=1748;const g=c.getContext('2d');g.scale(AK,AK);g.fillStyle='#fff';g.fillRect(0,0,AW,AH);g.drawImage(img,4.5,3,584.5,413.25);
+ // com convite de terceiro, a página cresce para baixo e o recebido entra dentro da moldura
+ const ter=d.terceiro?await abre(d.terceiro):null,TY=278;let tw=0,th=0,PH=AH;if(ter){const k=Math.min(446/ter.width,464/ter.height);tw=ter.width*k;th=ter.height*k;PH=Math.max(TY+th+100,520)}
+ const c=document.createElement('canvas');c.width=2480;c.height=Math.round(PH*AK);const g=c.getContext('2d');g.scale(AK,AK);g.fillStyle='#fff';g.fillRect(0,0,AW,PH);g.imageSmoothingQuality='high';
+ if(!ter)g.drawImage(img,4.5,3,584.5,413.25);else{const h=img.height,w=img.width,a=.4*413.25,b=.24*413.25,m=PH-6-a-b;g.drawImage(img,0,h*.55,w,h*.05,4.5,3+a-.5,584.5,m+1);g.drawImage(img,0,0,w,h*.4,4.5,3,584.5,a);g.drawImage(img,0,h*.76,w,h*.24,4.5,PH-3-b,584.5,b)}
  const fo=(b,s)=>g.font=`${b?700:400} ${s}px "Crimson Text","Liberation Serif",Georgia,serif`;
  const lg=(t,b,s)=>{fo(b,s);return t.split('∴').reduce((a,p,i)=>a+g.measureText(p).width+(i?s*.42:0),0)};
  const es=(t,x,y,b,s,k='#000')=>{fo(b,s);g.fillStyle=k;t.split('∴').forEach((p,i)=>{if(i){for(const[a,h]of[[.1,.1],[.32,.1],[.21,.32]]){g.beginPath();g.arc(x+a*s,y-h*s,s*.062,0,7);g.fill()}x+=s*.42}g.fillText(p,x,y);x+=g.measureText(p).width})};
@@ -23,13 +26,14 @@ export async function arte(d){
  }else{const e=d.e,ss=e.sessao;
   ce('Convite',AW/2,184,1,25,az);const vn=d.vm,tx=`O Venerável Mestre${vn?' Ir∴ '+vn:''}, da A∴R∴L∴S∴ Cavaleiros de Adonhiram nº 204, convida para ${ss?'a':'o encontro'}`;ce(tx,AW/2,202,0,cabe(tx,0,12,453));
   const t1=ss?ss.titulo:e.nome;ce(t1,AW/2,221,1,cabe(t1,1,18,453));ce(`${DL(e.data)} de ${e.data.slice(0,4)}, às ${hh(ss?ss.hora:e.hora)}`,AW/2,237,1,13);const lo=ss?ss.local||'Templo da Loja':e.local;if(lo)ce(lo,AW/2,250,0,cabe(lo,0,11,453));
+  if(ter){ce('Confirme a sua presença até '+dl(e.prazo),AW/2,265,0,11,az);const x=(AW-tw)/2,y=TY+(PH-100-TY-th)/2;g.drawImage(ter,x,y,tw,th);g.strokeStyle='#cfa543';g.lineWidth=1;g.strokeRect(x-.5,y-.5,tw+1,th+1);return c}
   const col=(h,l,x,L)=>{if(!l.length)return;let s=11,f;const m=s=>l.map(([t,a])=>[...qb(t,0,s,L).map(z=>[z,'#000']),...(a?qb(a,0,s*.9,L).map(z=>[z,'#4d5a6e']):[])]);f=m(s);while(f.flat().length*s*1.2+f.length*2>98&&s>8)f=m(s-=.5);
    es(h,x,272,1,12,az);let y=272+s*1.35+1,k=0;for(const it of f){if(y+(it.length-1)*s*1.2>374&&k){es(`e mais ${f.length-k}`,x,Math.min(y,380),0,s);break}for(const[z,q]of it){es(z,x,y,0,s,q);y+=s*1.2}y+=2;k++}};
   const esq=ss?(e.ordc?e.ord.map(o=>[o]):[]):e.menu.map(o=>[o]);col(ss?'Ordem do dia':'Cardápio',esq,71,176);col('Apresentação de trabalhos',ss?e.trab:[],350,174);
   const mx=AW/2;if(ss){ce('Ágape',mx,272,1,12,az);ce('às '+hh(e.hora),mx,286,0,11)}ce('Confirme até',mx,ss?303:286,0,10);ce(D(e.prazo),mx,ss?315:299,1,11);
  }return c}
 export const blob=(c,t,q)=>new Promise(o=>c.toBlob(o,t,q));
-export async function emPDF(c){const j=new Uint8Array(await(await blob(c,'image/jpeg',.9)).arrayBuffer()),en=new TextEncoder,p=[],of=[];let n=0;const w=x=>{const b=typeof x=='string'?en.encode(x):x;p.push(b);n+=b.length},ob=(i,f)=>{of[i]=n;w(i+' 0 obj\n');f();w('\nendobj\n')},st=`q ${AW} 0 0 ${AH} 0 0 cm /I Do Q`;
- w('%PDF-1.4\n');ob(1,()=>w('<</Type/Catalog/Pages 2 0 R>>'));ob(2,()=>w('<</Type/Pages/Kids[3 0 R]/Count 1>>'));ob(3,()=>w(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${AW} ${AH}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`));
+export async function emPDF(c){const j=new Uint8Array(await(await blob(c,'image/jpeg',.9)).arrayBuffer()),en=new TextEncoder,p=[],of=[];let n=0;const w=x=>{const b=typeof x=='string'?en.encode(x):x;p.push(b);n+=b.length},ob=(i,f)=>{of[i]=n;w(i+' 0 obj\n');f();w('\nendobj\n')},AP=+(AW*c.height/c.width).toFixed(2),st=`q ${AW} 0 0 ${AP} 0 0 cm /I Do Q`;
+ w('%PDF-1.4\n');ob(1,()=>w('<</Type/Catalog/Pages 2 0 R>>'));ob(2,()=>w('<</Type/Pages/Kids[3 0 R]/Count 1>>'));ob(3,()=>w(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${AW} ${AP}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`));
  ob(4,()=>{w(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream')});ob(5,()=>w(`<</Length ${st.length}>>\nstream\n${st}\nendstream`));
  const x=n;w('xref\n0 6\n0000000000 65535 f \n'+of.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(p,{type:'application/pdf'})}

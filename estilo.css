@@ -90,3 +90,5 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding
 /* iPhone: campos de data e hora não podem passar da largura da tela */
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left}
 input::-webkit-date-and-time-value{text-align:left}
+.tabs button{padding:0 6px}
+.cts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
