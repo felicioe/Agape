@@ -1,0 +1,66 @@
+# Guia para IAs e desenvolvedores
+
+App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ágapes, geladeira, contas, certificados e trabalhos. Usuários de todas as idades, muitos no celular. Responda e escreva a interface em **português do Brasil**, sem "tu".
+
+## Regras que não podem ser quebradas
+
+1. **O repositório é público.** Nunca inclua nomes, CIM, telefones ou contas de irmãos, assinaturas, trabalhos, a moldura do certificado, senhas ou a chave `service_role`. A chave `sb_publishable_...` em `config.js` pode ficar.
+2. **A segurança mora no banco.** Esconder um botão não protege nada: toda regra precisa existir em RLS, `grant` ou função. Nunca desligue RLS nem crie política `using (true)`.
+3. **Dinheiro, estoque e presença só mudam por função (RPC).** Não dê `insert`, `update` ou `delete` direto em `lancamentos`, `faturas`, `caixa`, `estoque_movimentos` ou `participacoes`.
+4. **Nada financeiro é apagado.** Correção é estorno.
+5. **Mudança de banco é nova migração** em `supabase/migrations`. Não edite as antigas. Em tabela nova: ligue RLS, revogue de `anon` e `authenticated` e conceda só o necessário. Em função `security definer`: `set search_path = ''`, valide quem chama e revogue de `public` e `anon`.
+6. **Todo texto vindo do banco passa por `esc()`** antes de entrar no HTML.
+7. **Peça autorização ao dono** antes de excluir dados ou mudar quem tem acesso.
+
+## Tecnologia
+
+- HTML, CSS e JavaScript com módulos nativos. **Sem framework e sem compilação.** Bibliotecas ficam em `lib/`, com versão no nome: a política CSP do `index.html` bloqueia CDN de script e `eval`.
+- Hospedagem: GitHub Pages, branch `main`, pasta raiz. **Todo push em `main` vai para o ar.** Prefira branch e pull request.
+- Endereço: https://felicioe.github.io/Agape/ (caminhos sempre relativos).
+- Banco, login e arquivos: Supabase, projeto `bernpxewrmyedfyvobvq`.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `app.js` | núcleo: estado, navegação, sessões, lista, convite, acessos |
+| `gestao.js` | gestões, assinaturas, presença, certificados, trabalhos, visitantes |
+| `financas.js` | geladeira, conta corrente, faturas, Pix, pagamentos, caixa |
+| `vida.js` | votação, avaliação, frequência, aniversariantes, relatórios |
+| `arte.js` | desenho do convite e do certificado; saída em PDF, JPG e PNG |
+| `converte.js` | DOCX, ODT, RTF, TXT e foto para PDF; limpeza da assinatura |
+| `supabase/functions/acesso` | login por CIM + PIN |
+| `docs/BANCO.md` | tabelas, funções e buckets |
+
+## Como o código funciona
+
+- `V` é a tela atual (`m`: `irmao` ou `adm`; `s`: tela; `id`), `T` são os dados carregados e `eu` é o irmão logado.
+- Cada módulo recebe `X` (utilitários e estado) e devolve `IR` (telas do irmão), `AD` (telas do adm), `CAR` (carga de dados da tela), `A` (cliques em `data-a`), `F` (formulários em `data-f`), `C` (mudanças em `data-c`) e `ARTES`.
+- Para criar uma tela: função em `IR` ou `AD`, carga em `CAR` se precisar e botão `data-a="ir" data-s="nome"`. No menu do adm, acrescente em `MN` ou aponte o menu pai em `PAI`.
+- Depois de gravar, chame `recarrega()`. `X.casa`, `X.evento` e `X.config` acrescentam blocos às telas existentes.
+
+## Regras de negócio
+
+- **S** = sessão, **A** = ágape, **S + A** = os dois, **N** = não vai. Só quem tem **A** entra em vagas, compras e pagamento.
+- Irmão com grau abaixo do da sessão só marca **A**. Vale também para convidados. Quem não é maçom só marca **A**.
+- Os irmãos veem apenas "Sem resposta". Só o adm vê quem visualizou e não decidiu, para não constranger.
+- Cobrança fixa, rateada ou gratuita. No rateio, a cota sai no fechamento da lista e não muda depois.
+- A cortesia ao visitante é reembolsada pela Loja e **não encarece** a cota dos irmãos. A conta do Ágape é separada da conta da Loja.
+- Bebida vai para a conta corrente e é cobrada por mês. Ágape não pago pode ir para a conta corrente.
+- Venerável, Chanceler e Mestre de Banquetes são cadastrados por **gestão**, com período. Venerável e Mestre de Banquetes são adm só durante a gestão. O Chanceler marca presença e emite certificados. O super administrador cadastra gestões.
+- Convites e mensagens saem em nome do Venerável na data da sessão. O certificado leva as assinaturas do Venerável e do Chanceler dessa data.
+- Voto secreto. Avaliação anônima, com média a partir de 3 notas.
+
+## Interface
+
+Letra base de 18 px, botões com 44 px ou mais, ícone sempre com nome, uma ação principal por tela, confirmação antes do que não se desfaz. Azul `#053659`, dourado `#e2bd66`. Precisa funcionar em 360 px de largura, nos temas claro e escuro. Use o triponto `∴` nas abreviações.
+
+## Login
+
+A função `acesso` recebe `entrar` (CIM + PIN) ou `criar` (CIM + código + PIN). O PIN nunca é a senha: ela é derivada com um segredo guardado no banco. Cinco erros bloqueiam por 15 minutos. O adm gera o código em "Irmãos e acessos".
+
+## Testar
+
+Sirva a pasta com `python3 -m http.server` e abra `http://localhost:8000`. **O app local usa o banco real**: não grave dados de teste. Para testar regras do banco, use um bloco `do $$ ... $$` que termine em `raise exception`, para desfazer tudo.
+
+O que falta fazer está em `docs/PENDENCIAS.md`.

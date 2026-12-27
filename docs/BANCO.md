@@ -1,0 +1,89 @@
+# Banco (Supabase, Postgres 17)
+
+Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
+
+## Tabelas do schema `public`
+
+- `auditoria`: id, quando, quem, tabela, acao, antes, depois
+- `avaliacoes_feitas`: evento_id, irmao_id
+- `avaliacoes_notas`: id, evento_id, nota
+- `bebidas_custo`: bebida_id, custo
+- `bebidas`: id, nome, volume, preco, estoque, minimo, foto_path, ativa
+- `caixa`: id, data, descricao, valor, categoria, evento_id, fatura_id, criado_em, criado_por
+- `certificados`: participacao_id, enviado_em, enviado_por
+- `configuracao`: id, nome_loja, pix_chave, pix_nome, pix_cidade, dia_vencimento
+- `estoque_movimentos`: id, bebida_id, tipo, quantidade, custo_unitario, lancamento_id, criado_em, criado_por
+- `evento_compras`: id, evento_id, item, qtd_pessoa, unidade
+- `evento_despesas`: id, evento_id, descricao, valor, criado_em
+- `evento_trabalhos`: id, evento_id, titulo, autor, ordem, trabalho_id
+- `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite
+- `faturas`: id, irmao_id, competencia, valor, vencimento, informado_em, pago_em, criado_em
+- `gestoes`: id, cargo, irmao_id, inicio, fim
+- `irmaos_privado`: irmao_id, telefone, cim
+- `irmaos`: id, user_id, nome, aniv_dia, aniv_mes, adm, ativo, criado_em, grau, filiado, cargo, super_adm
+- `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por
+- `participacoes_privado`: participacao_id, restricao, pagador, veio_sessao, veio_agape, informado_em, pago_em, valor_pago, na_conta
+- `participacoes`: id, evento_id, irmao_id, visitante_id, convidado_nome, convidado_grau, convidado_loja, anfitriao_id, resposta, criado_em
+- `push_inscricoes`: id, irmao_id, endpoint, p256dh, auth, criado_em
+- `trabalhos`: id, irmao_id, titulo, grau, arquivo, apresentado_em, criado_em
+- `visitante_anfitrioes`: visitante_id, irmao_id
+- `visitantes`: id, nome, grau, loja, autorizou_em
+- `visualizacoes`: evento_id, irmao_id, visto_em
+- `votacao_opcoes`: id, votacao_id, nome, pratos, ordem
+- `votacoes`: id, titulo, ate, aberta, criado_em
+- `votos`: votacao_id, irmao_id, opcao_id
+
+## Funções chamadas pelo app (RPC)
+
+Todas conferem quem está chamando. Mensagens para o usuário saem com código `P0001` ou `42501`.
+
+- `abrir_evento(p_evento uuid)`
+- `acesso_concluir(p_irmao uuid, p_usuario uuid)`
+- `acesso_tentar(p_cim text)`
+- `acesso_usar_codigo(p_irmao uuid, p_codigo text)`
+- `avaliar(p_evento uuid, p_nota integer)`
+- `baixar_fatura(p_fatura uuid)`
+- `baixar_participacoes(p_ids uuid[])`
+- `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
+- `contar_bebida(p_bebida uuid, p_contado integer)`
+- `encerrar_evento(p_evento uuid)`
+- `estornar(p_lancamento uuid)`
+- `fechar_lista(p_evento uuid)`
+- `frequencia(p_ano integer)`
+- `gerar_codigo_acesso(p_irmao uuid)`
+- `gerar_faturas(p_competencia date)`
+- `gravar_gestao(p_antigo date, p_inicio date, p_fim date, p_vm uuid, p_chanceler uuid, p_banquetes uuid)`
+- `incluir_irmao(p_evento uuid, p_irmao uuid, p_resposta text)`
+- `informar_pagamento(p_tipo text, p_id uuid)`
+- `lancar_agape_na_conta(p_participacao uuid)`
+- `levar_convidado(p_evento uuid, p_nome text, p_grau text, p_loja text, p_resposta text, p_guardar boolean, p_visitante uuid)`
+- `marcar_presenca_sessao(p_participacao uuid, p_veio boolean)`
+- `media_avaliacoes()`
+- `meu_perfil()`
+- `pendencias(p_irmao uuid)`
+- `presencas_sessao(p_evento uuid)`
+- `registrar_despesa(p_evento uuid, p_descricao text, p_valor numeric)`
+- `registrar_envio_certificado(p_participacao uuid)`
+- `registrar_reembolso(p_evento uuid)`
+- `registrar_saldo_inicial(p_valor numeric)`
+- `repor_bebida(p_bebida uuid, p_quantidade integer, p_custo numeric)`
+- `responder(p_evento uuid, p_resposta text, p_restricao text)`
+- `resultado_votacao(p_votacao uuid)`
+- `retirar_convidado(p_participacao uuid)`
+- `ver_evento(p_evento uuid)`
+- `votar(p_opcao uuid)`
+
+`acesso_tentar`, `acesso_usar_codigo` e `acesso_concluir` só podem ser executadas pela função de login (`service_role`).
+
+## Schema `app` (não exposto na API)
+
+`eu()`, `e_adm()`, `e_super()`, `e_chanceler()`, `irmao_adm()`, `emite_certificado()`, `hoje()` (fuso de São Paulo), gatilhos de proteção e auditoria, tabelas `acesso` e `segredo`.
+
+## Buckets
+
+| Bucket | Acesso | Conteúdo |
+|---|---|---|
+| `bebidas` | leitura pública, escrita do adm | fotos das bebidas |
+| `arte` | adm e Chanceler | `moldura.jpg` |
+| `assinaturas` | cada um grava só a própria; adm e Chanceler leem | `<irmao_id>.png` |
+| `trabalhos` | autor e adm | `<irmao_id>/<trabalho_id>.pdf` |

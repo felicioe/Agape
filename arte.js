@@ -1,4 +1,5 @@
 // Convite e certificado: um só desenho, exportado em PDF, JPG ou PNG.
+const CG=['Venerável Mestre','Chanceler'];
 const AW=595.35,AH=419.6,AK=2480/AW;const abre=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const dt=s=>new Date(s+'T12:00'),D=s=>dt(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),DL=s=>dt(s).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const dl=s=>dt(s).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),hh=h=>h.slice(0,5).replace(':','h');

@@ -1,0 +1,1 @@
+do $$ declare f regprocedure; begin select p.oid::regprocedure into strict f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='salvar_gestao'; execute format('revoke execute on function %s from authenticated',f); end $$;

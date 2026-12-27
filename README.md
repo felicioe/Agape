@@ -12,8 +12,6 @@ Ele é público. Ficam de fora: nomes e CIM dos irmãos, senhas, chave `service_
 
 ## Já funciona
 
-Login, lista da sessão (S, A ou S + A), convidados, cardápio, cadastro de sessão com ordem do dia e trabalhos, convite em PDF, JPG e PNG, códigos de acesso.
+Login, sessões e listas, convidados, convite em PDF, JPG e PNG, gestões e assinaturas, presença e certificado, envio de trabalhos, geladeira, conta corrente, faturas, Pix, pagamentos do ágape, caixa, votação, avaliação e frequência.
 
-## Próximas etapas
-
-Gestões e assinaturas, certificado, envio de trabalhos, geladeira e conta corrente, pagamentos e caixa, votação e avaliação, alertas no celular.
+Quem for programar, pessoa ou IA, começa por [AGENTS.md](AGENTS.md). O que falta está em [docs/PENDENCIAS.md](docs/PENDENCIAS.md).

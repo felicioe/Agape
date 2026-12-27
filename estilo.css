@@ -86,3 +86,4 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding
 .login input{font-size:1.3rem;letter-spacing:.06em}.pin{letter-spacing:.5em!important}
 .cg{text-align:center;padding:60px 20px}
 [hidden]{display:none!important}
+.pic,.thumb{grid-template:100%/100%}
