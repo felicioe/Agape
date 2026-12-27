@@ -32,7 +32,7 @@ const I = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d=
 let eu = null, T = {}, V = { m: 'irmao', s: 'home' }, vez = 0, tm;
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tm); tm = setTimeout(() => (e.hidden = true), 5000); };
 const ask = (t, b, fn, campos = []) => { const d = $('#dlg'); d.innerHTML = `<form method="dialog"><p style="white-space:pre-wrap"><b>${esc(t)}</b></p>${campos.map((c, i) => `<label for="q${i}">${esc(c.l)}</label><input id="q${i}" type="${c.t || 'text'}" value="${esc(c.v ?? '')}" ${c.m ? `inputmode="${c.m}"` : ''}>`).join('')}<div class="rowb"><button class="btn p" value="ok">${esc(b)}</button><button class="btn" value="no" formnovalidate>Cancelar</button></div></form>`; d.returnValue = ''; d.onclose = () => { if (d.returnValue == 'ok') fn(...campos.map((c, i) => d.querySelector('#q' + i).value.trim())); }; d.showModal(); };
-const erro = (e) => { console.error(e); return e?.code == 'P0001' || e?.code == '42501' ? e.message : navigator.onLine === false ? 'Sem internet. Tente de novo.' : 'Não foi possível concluir. Tente de novo.'; };
+const erro = (e) => { console.error(e); return e?.code == 'P0001' || e?.code == '42501' ? e.message : navigator.onLine === false || /Failed to fetch|Load failed|NetworkError|network/i.test(e?.message || '') ? 'Sem conexão com o servidor. Confira a internet e tente de novo.' : 'Não foi possível concluir. Tente de novo.'; };
 const ok = ({ data, error }) => { if (error) throw error; return data; };
 const rpc = async (n, a) => ok(await db.rpc(n, a));
 const pe = (id) => T.irmaos.find((i) => i.id == id), ev = (id) => T.eventos.find((e) => e.id == id);
@@ -195,11 +195,17 @@ async function lerConvite(f) {
   return { b: await blob(c, 'image/jpeg', .92), paginas };
 }
 async function subirConvite(b) { const n = crypto.randomUUID() + '.jpg'; ok(await db.storage.from('convites').upload(n, b, { contentType: 'image/jpeg' })); return n; }
+let entrando = false;
 const F = {
   async login() {
     const cim = $('#cim').value.trim(), pin = $('#pin').value, novo = !!V.novo; if (!/^\d{6}$/.test(pin)) return toast('O PIN tem 6 números.'); if (novo && pin != $('#pin2').value) return toast('Os dois PINs não são iguais.');
-    const r = await fetch(URL_BANCO + '/functions/v1/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CHAVE }, body: JSON.stringify({ acao: novo ? 'criar' : 'entrar', cim, pin, codigo: novo ? V.cod : undefined }) }), j = await r.json().catch(() => ({}));
-    if (!r.ok) return toast(j.erro || 'Não foi possível entrar agora. Tente de novo.'); if (j.trocar) { V = { novo: 1, cim, cod: pin }; return login(); } ok(await db.auth.setSession(j));
+    if (entrando) return; entrando = true;
+    try {
+      // só a entrada é repetida sozinha: criar o PIN usa a senha provisória uma única vez
+      const pede = () => fetch(URL_BANCO + '/functions/v1/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CHAVE }, body: JSON.stringify({ acao: novo ? 'criar' : 'entrar', cim, pin, codigo: novo ? V.cod : undefined }) });
+      const r = await pede().catch(async (e) => { if (novo) throw e; await new Promise((k) => setTimeout(k, 1500)); return pede(); }), j = await r.json().catch(() => ({}));
+      if (!r.ok) return toast(j.erro || 'Não foi possível entrar agora. Tente de novo.'); if (j.trocar) { V = { novo: 1, cim, cod: pin }; return login(); } ok(await db.auth.setSession(j));
+    } finally { entrando = false; }
   },
   async restricao() { await rpc('responder', { p_evento: V.id, p_resposta: minha(V.id).resposta, p_restricao: $('#rt').value }); await recarrega(); toast('Restrição salva.'); },
   async familia() { const e = ev(V.id), n = await rpc('levar_familia', { p_evento: e.id, p_nomes: linhas($('#cf').value), p_resposta: $('#cr')?.value || 'A' }); V = { m: 'irmao', s: 'ev', id: e.id }; await recarrega(1); toast(n == 1 ? '1 pessoa incluída na lista.' : `${n} pessoas incluídas na lista.`); },
