@@ -1,4 +1,4 @@
-// Senha provisória (adm) e entrada com Face ID ou digital (passkey). A verificação é feita na função biometria.
+// Entrada com Face ID ou digital (passkey). A verificação é feita na função biometria.
 import { URL_BANCO, CHAVE } from './config.js';
 export function modAcesso(X) {
   const { $, I, rpc, ok, db, draw, toast, ask, faz, voltar, esc } = X;
@@ -10,18 +10,9 @@ export function modAcesso(X) {
   const biometria = async () => { try { tem = !!window.PublicKeyCredential && (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); on = tem && !!le() && (await rpc('minha_biometria', { p_id: le() })); } catch (e) { console.error(e); } };
 
   X.mini.push(() => (tem ? { i: 'rosto', t: 'Face ID ou digital', s: on ? 'Ativado' : 'Desativado', a: `data-a="${on ? 'biotira' : 'bioliga'}"` } : null));
-  X.texto.inicial = () => `Meus irmãos, o app Ágapes 204 está liberado.\n\n1. Abra ${location.origin + location.pathname}\n2. iPhone: no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Android: no Chrome, toque nos três pontos e em "Instalar app".\n3. Abra pelo ícone novo. Informe o seu CIM e a senha provisória *${X.T.prov}*\n4. Crie o seu PIN de 6 números. A provisória deixa de valer para você.\n5. Se quiser, ative o Face ID ou a digital, e os alertas.\n\nTFA∴`;
   return {
     biometria,
     botao: () => (le() && window.PublicKeyCredential ? `<button class="btn p w" type="button" data-a="bioentra">Entrar com Face ID ou digital</button>` : ''),
-    PAI: { inicial: 'acessos' },
-    AD: {
-      inicial() {
-        const n = X.T.irmaos.filter((i) => i.ativo && !i.user_id);
-        return `${voltar('acessos')}<h1>Senha provisória</h1><p class="big">${esc(X.T.prov)}</p><p>Todos usam o CIM e esta senha no primeiro acesso. O app obriga a trocar por um PIN próprio.</p><button class="btn p w" data-a="copiar" data-k="inicial">Copiar mensagem para os irmãos</button><h2>Ainda não entraram (${n.length})</h2>${n.map((i) => `<div class="li"><div>Ir∴ ${esc(i.nome)}</div>${X.ehAdm(i) ? '<span class="tag y">Adm</span>' : ''}</div>`).join('') || '<p>Todos já entraram.</p>'}<p class="sm mut">Quem não tem CIM no cadastro não consegue entrar. Se alguém entrar no lugar de outro, toque em Redefinir senha no cadastro do irmão.</p>`;
-      },
-    },
-    CAR: { inicial: async () => { X.T.prov = await rpc('senha_provisoria'); } },
     A: {
       async bioliga() {
         try {
