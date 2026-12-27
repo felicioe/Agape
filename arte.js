@@ -17,7 +17,7 @@ export async function arte(d){
  const cabe=(t,b,s,L)=>{while(s>7&&lg(t,b,s)>L)s-=.5;return s},az='#1f4e79';
  if(d.tipo=='cert'){
   ce('Certificado de Presença',AW/2,186,1,25,az);
-  const pal=[];[['Certificamos que o',0],['Ir∴ '+d.nome,1],[`, ${d.grau}, da ${d.loja}, participou da ${d.sessao} realizada por esta Loja em ${dl(d.data)}, no Oriente de Camboriú, Santa Catarina.`,0]].forEach(([t,b])=>t.split(/\s+/).filter(Boolean).forEach(p=>/^[,.]/.test(p)&&pal.length?pal.at(-1).push([p,b]):pal.push([[p,b]])));
+  const pal=[];[['Certificamos que o',0],['Ir∴ '+d.nome,1],[`, ${d.grau}${d.loja?', da '+d.loja:''}, participou ${d.externo?`do evento ${d.externo.nome}, realizado em ${dl(d.data)}${d.externo.local?', em '+d.externo.local:''}`:`da ${d.sessao} realizada por esta Loja em ${dl(d.data)}, no Oriente de Camboriú, Santa Catarina`}.`,0]].forEach(([t,b])=>t.split(/\s+/).filter(Boolean).forEach(p=>/^[,.]/.test(p)&&pal.length?pal.at(-1).push([p,b]):pal.push([[p,b]])));
   const L=453,q=s=>{const e=lg(' ',0,s),l=[[]];let x=0;for(const p of pal){const w=p.reduce((a,[t,b])=>a+lg(t,b,s),0);if(x&&x+e+w>L){l.push([]);x=0}l.at(-1).push({p,w});x+=(x?e:0)+w}return{e,l}};
   let s=14,o=q(s);while(o.l.length>4&&s>10)o=q(s-=.5);let y=214;
   o.l.forEach((l,i)=>{const u=i==o.l.length-1||l.length<2,v=u?o.e:(L-l.reduce((a,w)=>a+w.w,0))/(l.length-1);let x=71;for(const{p,w}of l){let z=x;for(const[t,b]of p){es(t,z,y,b,s);z+=lg(t,b,s)}x+=w+v}y+=s*1.35});
@@ -30,7 +30,7 @@ export async function arte(d){
   const col=(h,l,x,L)=>{if(!l.length)return;let s=11,f;const m=s=>l.map(([t,a])=>[...qb(t,0,s,L).map(z=>[z,'#000']),...(a?qb(a,0,s*.9,L).map(z=>[z,'#4d5a6e']):[])]);f=m(s);while(f.flat().length*s*1.2+f.length*2>98&&s>8)f=m(s-=.5);
    es(h,x,272,1,12,az);let y=272+s*1.35+1,k=0;for(const it of f){if(y+(it.length-1)*s*1.2>374&&k){es(`e mais ${f.length-k}`,x,Math.min(y,380),0,s);break}for(const[z,q]of it){es(z,x,y,0,s,q);y+=s*1.2}y+=2;k++}};
   const esq=ss?(e.ordc?e.ord.map(o=>[o]):[]):e.menu.map(o=>[o]);col(ss?'Ordem do dia':'Cardápio',esq,71,176);col('Apresentação de trabalhos',ss?e.trab:[],350,174);
-  const mx=AW/2;if(ss){ce('Ágape',mx,272,1,12,az);ce('às '+hh(e.hora),mx,286,0,11)}ce('Confirme até',mx,ss?303:286,0,10);ce(D(e.prazo),mx,ss?315:299,1,11);
+  const mx=AW/2;const ag=ss&&e.aga!==false;if(ag){ce('Ágape',mx,272,1,12,az);ce('às '+hh(e.hora),mx,286,0,11)}ce('Confirme até',mx,ag?303:286,0,10);ce(D(e.prazo),mx,ag?315:299,1,11);
  }return c}
 export const blob=(c,t,q)=>new Promise(o=>c.toBlob(o,t,q));
 export async function emPDF(c){const j=new Uint8Array(await(await blob(c,'image/jpeg',.9)).arrayBuffer()),en=new TextEncoder,p=[],of=[];let n=0;const w=x=>{const b=typeof x=='string'?en.encode(x):x;p.push(b);n+=b.length},ob=(i,f)=>{of[i]=n;w(i+' 0 obj\n');f();w('\nendobj\n')},AP=+(AW*c.height/c.width).toFixed(2),st=`q ${AW} 0 0 ${AP} 0 0 cm /I Do Q`;

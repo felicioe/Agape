@@ -28,6 +28,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | `financas.js` | geladeira, conta corrente, faturas, Pix, pagamentos, caixa |
 | `agenda.js` | agenda da Loja e do GOSC, importação de datas |
 | `loja.js` | dados da Loja, nominata e importação dos cargos |
+| `aniver.js` | aniversários, família do irmão, casamento e iniciação |
 | `enquete.js` | enquetes com ícones, voto e resultado |
 | `vida.js` | avaliação, frequência, aniversariantes, relatórios |
 | `acesso.js` | senha provisória e entrada com Face ID ou digital |
@@ -53,12 +54,13 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 - Tipos: sessão de Aprendiz, Companheiro ou Mestre (`Ordinária`), `Magna`, `Administrativa`, `Câmara de estudos` ou evento sem sessão (`sessao_grau` nulo). `sessao_grau` é sempre o **grau mínimo**. A magna pode ser pública (`sessao_publica`), como a do Dia das Mães: aí convidado não maçom entra na sessão.
 - Irmão com grau abaixo do da sessão só marca **A**. Vale também para convidados. Quem não é maçom só marca **A**, exceto em magna pública, e não recebe certificado.
 - Os irmãos veem apenas "Sem resposta". Só o adm vê quem visualizou e não decidiu, para não constranger.
+- Evento **sem ágape** (`tem_agape = false`): só lista de confirmação, sempre gratuito, sem cardápio, despesas ou rateio. Com sessão, a resposta é **S** ou **N**; sem sessão, é **A** (presença) ou **N**, sem mostrar as letras. Evento externo em que a Loja comparece pode **contar como presença** (`conta_presenca`): entra na frequência como sessão. `certificado` diz se o evento dá certificado de presença aos visitantes; no evento externo, o texto cita o evento e não diz que a Loja o realizou.
 - Cobrança fixa, rateada ou gratuita. No rateio, a cota sai no fechamento da lista e não muda depois.
 - A cortesia ao visitante é reembolsada pela Loja e **não encarece** a cota dos irmãos. A conta do Ágape é separada da conta da Loja.
 - Bebida vai para a conta corrente e é cobrada por mês. Ágape não pago pode ir para a conta corrente.
 - Venerável, Chanceler e Mestre de Banquetes são cadastrados por **gestão**, com período. Venerável e Mestre de Banquetes são adm só durante a gestão. O Chanceler marca presença e emite certificados. O super administrador cadastra gestões.
 - Um evento pode ter o convite recebido de outra Loja ou Potência (`convite_arquivo`, bucket `convites`), que é desenhado dentro da moldura da Loja, em página vertical. PDF recebido vira imagem da primeira página.
-- Convites e mensagens saem em nome do Venerável na data da sessão. O certificado leva as assinaturas do Venerável e do Chanceler dessa data.
+- Convites e mensagens saem em nome do Venerável na data da sessão. Os parabéns saem em nome dos Irmãos da Loja. O certificado leva as assinaturas do Venerável e do Chanceler dessa data.
 - Voto secreto. Avaliação anônima, com média a partir de 3 notas.
 
 ## Interface
