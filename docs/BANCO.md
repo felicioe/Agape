@@ -94,7 +94,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 
 ## Schema `app` (não exposto na API)
 
-`eu()`, `e_adm()`, `e_super()`, `e_chanceler()`, `irmao_adm()`, `emite_certificado()`, `hoje()` (fuso de São Paulo), gatilhos de proteção e auditoria, tabelas `acesso` e `segredo`.
+`pode(áreas)` e `exige(áreas)` (permissão por função: basta ter uma das áreas), `protege_gestao()` (quem edita gestões por permissão não se nomeia Venerável nem Mestre de Banquetes), `eu()`, `e_adm()`, `e_super()`, `e_chanceler()`, `irmao_adm()`, `emite_certificado()`, `hoje()` (fuso de São Paulo), gatilhos de proteção e auditoria, tabelas `acesso` e `segredo`.
 
 ## Buckets
 
@@ -144,3 +144,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - O irmão altera a própria família; o adm, a de todos (RLS).
 - `app.datas_do_dia(data)` junta tudo para o aviso das 9h. O aviso não leva o nome dos filhos.
 - Tipos de sessão: Econômica, Magna, Administrativa, Branca (sempre pública, sem grau na tela) e Câmara de estudos. `Ordinária` é o nome antigo de Econômica. `camara`: nulo é a definir; `true` deixa os graus abaixo confirmarem presença, em câmara de estudos (`app.confere_grau`, `app.protege_grau`).
+
+## Permissões por função
+
+`permissoes(irmao_id, area)`, auditada. Leitura do próprio irmão e dos administradores; gravação só por `salvar_permissoes(p_irmao, p_areas, p_adm)`, do super administrador. Áreas: eventos, presenca, geladeira, caixa, agenda, enquetes, intersticio, mensagens, loja, contatos, relatorios, simular, gestoes. `meu_perfil()` devolve `areas`. `cims()` atende a importação do interstício sem abrir o cadastro. Quem tem `simular` não simula administradores.

@@ -20,7 +20,7 @@ export function modIntersticio(X) {
   X.meuInter = ler(() => X.eu.id);
   return {
     PAI: { interd: 'inter', interimp: 'inter' },
-    CAR: { interimp: async () => { await ler()(); X.T.cims = Object.fromEntries(ok(await db.from('irmaos_privado').select('irmao_id,cim')).filter((c) => c.cim).map((c) => [c.cim, c.irmao_id])); }, meuint: X.meuInter, inter: ler(), interd: ler(() => X.V.id) },
+    CAR: { interimp: async () => { await ler()(); X.T.cims = Object.fromEntries((await rpc('cims')).map((c) => [c.cim, c.irmao_id])); }, meuint: X.meuInter, inter: ler(), interd: ler(() => X.V.id) },
     C: { async gpdf(el) { const f = el.files[0]; if (!f) return; $('#gst').textContent = 'Lendo o relatório...'; try { X.V.rel = lerRelatorio(await linhasPDF(f)); draw(); } catch (e) { console.warn(e); $('#gst').textContent = ''; toast('Este PDF não parece ser o relatório de aumento de salário do GOSC.'); } } },
     A: { async gintgrava() { const r = X.V.rel, l = r.lista.filter((x) => x.ok && pe(X.T.cims[x.cim])).map(({ nome, ok: _, ...x }) => x), n = await rpc('gravar_intersticio', { p_ref: r.ref, p_itens: l }); X.V = { m: 'adm', s: 'inter' }; await recarrega(1); toast(`Interstício atualizado: ${s(n, 'irmão', 'irmãos')}.`); } },
     IR: { meuint() { const r = um(X.eu.id); return voltar('freq') + (r ? ficha(r) : '<p>Não há interstício em acompanhamento.</p>'); } },
