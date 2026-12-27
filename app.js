@@ -1,0 +1,175 @@
+import { URL_BANCO, CHAVE } from './config.js';
+import { arte, blob, emPDF } from './arte.js';
+
+const db = window.supabase.createClient(URL_BANCO, CHAVE);
+const $ = (s) => document.querySelector(s), app = $('#app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const R = (v) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const num = (s) => { s = String(s).trim(); return +(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s) || 0; };
+const hoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+const mais = (n) => { const d = new Date(hoje() + 'T12:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+const dt = (s) => new Date(s + 'T12:00');
+const D = (s) => dt(s).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const DL = (s) => dt(s).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+const H = (h) => String(h || '').slice(0, 5), n2 = (i) => String(i + 1).padStart(2, '0');
+const GR = ['Aprendiz', 'Companheiro', 'Mestre', 'Mestre Instalado', 'Não maçom'], BG = { SA: 'S + A', S: 'S', A: 'A' };
+const nivel = (g) => Math.min(GR.indexOf(g), 2);
+const linhas = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+const opt = (o, v) => o.map(([k, t]) => `<option value="${esc(k)}"${k == v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+const P = { menu: 'M4 6h16M4 12h16M4 18h16', volta: 'M15 4l-8 8 8 8', mais: 'M12 5v14M5 12h14', cal: 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5', gente: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7', cfg: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', cel: 'M7 2h10v20H7zM11 18h2', sair: 'M10 4H4v16h6M15 8l5 4-5 4M20 12H9' };
+const I = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+let eu = null, T = {}, V = { m: 'irmao', s: 'home' }, vez = 0, tm;
+const toast = (t) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tm); tm = setTimeout(() => (e.hidden = true), 5000); };
+const ask = (t, b, fn) => { const d = $('#dlg'); d.innerHTML = `<form method="dialog"><p><b>${esc(t)}</b></p><div class="rowb"><button class="btn p" value="ok">${esc(b)}</button><button class="btn" value="no">Cancelar</button></div></form>`; d.returnValue = ''; d.onclose = () => { if (d.returnValue == 'ok') fn(); }; d.showModal(); };
+const erro = (e) => { console.error(e); return e?.code == 'P0001' || e?.code == '42501' ? e.message : navigator.onLine === false ? 'Sem internet. Tente de novo.' : 'Não foi possível concluir. Tente de novo.'; };
+const ok = ({ data, error }) => { if (error) throw error; return data; };
+const rpc = async (n, a) => ok(await db.rpc(n, a));
+const pe = (id) => T.irmaos.find((i) => i.id == id), ev = (id) => T.eventos.find((e) => e.id == id);
+const nm = (x) => (x.irmao_id ? 'Ir∴ ' + pe(x.irmao_id)?.nome : (x.convidado_grau == 'Não maçom' ? '' : 'Ir∴ ') + x.convidado_nome);
+const parts = (id) => T.part.filter((p) => p.evento_id == id).sort((a, b) => (a.criado_em < b.criado_em ? -1 : 1));
+const minha = (id) => T.part.find((p) => p.evento_id == id && p.irmao_id == eu.id);
+const vm = (d) => { const g = T.cargos.filter((c) => c.cargo == 'Venerável Mestre' && c.inicio <= d && (!c.fim || c.fim >= d)).pop() || T.cargos.filter((c) => c.cargo == 'Venerável Mestre' && !c.fim).pop(); return g ? pe(g.irmao_id)?.nome || '' : ''; };
+const cota = (e) => (e.cobranca == 'gratuito' ? 0 : +(e.cota ?? e.valor));
+const preco = (e) => (e.cobranca == 'gratuito' ? 'Gratuito' : e.cobranca == 'fixo' || e.cota != null ? R(cota(e)) + ' por pessoa' : 'Cerca de ' + R(e.valor) + ' por pessoa (rateio)');
+const TAG = { rascunho: '<span class="tag">Rascunho</span>', aberto: '<span class="tag g">Lista aberta</span>', fechado: '<span class="tag y">Lista fechada</span>', encerrado: '<span class="tag">Encerrado</span>' };
+
+async function dados() {
+  const q = [db.from('irmaos').select('id,nome,grau,filiado,adm,super_adm,ativo,user_id').order('nome'), db.from('eventos').select('*').order('data'), db.from('participacoes').select('*').order('criado_em', { ascending: false }).limit(1000), db.from('evento_trabalhos').select('*').order('ordem'), db.from('gestoes').select('*').order('inicio'), db.from('participacoes_privado').select('participacao_id,restricao,pago_em,na_conta').limit(1000)];
+  if (eu.adm) q.push(db.from('visualizacoes').select('evento_id,irmao_id').limit(1000), db.from('evento_compras').select('*'));
+  const [a, b, c, d, e, f, g, h] = (await Promise.all(q)).map(ok);
+  T = { irmaos: a, eventos: b, part: c, trab: d, cargos: e, priv: Object.fromEntries(f.map((x) => [x.participacao_id, x])), vis: g || [], comp: h || [] };
+}
+
+/* ---------- telas ---------- */
+const voltar = (s, id = '') => `<button class="back" data-a="ir" data-s="${s}" data-id="${id}">${I('volta')}Voltar</button>`;
+const contagem = (e) => { const p = parts(e.id), c = (f) => p.filter(f).length; return `<div class="cts">${e.sessao_grau ? `<div><b>${c((x) => /S/.test(x.resposta))}</b>na sessão</div>` : ''}<div><b>${c((x) => /A/.test(x.resposta))}</b>no ágape</div><div><b>${c((x) => x.resposta == 'N')}</b>não vão</div></div>`; };
+function lista(e, adm) {
+  const p = parts(e.id), sim = p.filter((x) => x.resposta != 'N'), ids = new Set(p.map((x) => x.irmao_id)), falta = T.irmaos.filter((i) => i.ativo && !ids.has(i.id)), viu = new Set(T.vis.filter((v) => v.evento_id == e.id).map((v) => v.irmao_id));
+  const g = (h, l) => (l.length ? `<h2>${h} (${l.length})</h2>${l.map((t, i) => `<div class="pn"><b>${n2(i)}</b><div>${esc(t)}</div></div>`).join('')}` : ''), ni = (i) => 'Ir∴ ' + i.nome;
+  return `<h2>Confirmados (${sim.length})</h2>${e.sessao_grau ? '<p class="sm mut">S = sessão. A = ágape. S + A = os dois.</p>' : ''}${sim.map((x, i) => `<div class="pn"><b>${n2(i)}</b><div>${x.irmao_id == eu.id ? `<b>${esc(nm(x))} (você)</b>` : esc(nm(x))}${x.anfitriao_id ? `<br><span class="sm mut">${[x.convidado_grau, x.convidado_loja].filter(Boolean).map(esc).join(', ')} · convidado de ${esc(pe(x.anfitriao_id)?.nome)}</span>` : ''}${adm && T.priv[x.id]?.restricao ? `<br><span class="sm bad">${esc(T.priv[x.id].restricao)}</span>` : ''}</div>${e.status == 'aberto' && x.anfitriao_id && (x.anfitriao_id == eu.id || adm) ? `<button class="btn s d" data-a="retirar" data-id="${x.id}">Retirar</button>` : ''}<span class="tag ${x.resposta == 'S' ? '' : 'g'}">${BG[x.resposta]}</span></div>`).join('') || '<p>Ninguém confirmou ainda.</p>'}${e.status == 'aberto' ? (adm ? g('Viram e não decidiram', falta.filter((i) => viu.has(i.id)).map(ni)) + g('Ainda não visualizaram', falta.filter((i) => !viu.has(i.id)).map(ni)) : g('Sem resposta', falta.map(ni))) : ''}${g('Não vão', p.filter((x) => x.resposta == 'N').map(nm))}`;
+}
+const IR = {
+  home() {
+    const l = T.eventos.filter((e) => e.status != 'rascunho' && e.data >= hoje()), e = l[0], r = e && minha(e.id)?.resposta;
+    return `<h1 style="margin-bottom:14px">Olá, Ir∴ ${esc(eu.nome.split(' ')[0])}</h1>${e ? `<button class="hero" data-a="ir" data-s="ev" data-id="${e.id}"><strong style="max-width:100%">${esc(e.nome)}</strong><span style="max-width:100%">${DL(e.data)}, ${H(e.sessao_hora || e.hora)}</span><em>${r ? (r == 'N' ? 'Você não vai' : 'Você confirmou: ' + BG[r]) : 'Toque para ver quem vai'}</em></button>` : '<p>Nenhum encontro marcado.</p>'}
+    ${l.slice(1).map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span></div><button class="btn s" data-a="ir" data-s="ev" data-id="${e.id}">Ver</button></div>`).join('')}
+    <div class="rowb" style="margin-top:22px"><button class="btn s" data-a="ir" data-s="inst">${I('cel')}Como instalar</button><button class="btn s" data-a="sair">${I('sair')}Sair</button></div>`;
+  },
+  inst: () => voltar('home') + '<h1>Como instalar</h1><h2>iPhone</h2><ol><li>Abra este endereço no Safari.</li><li>Toque em Compartilhar.</li><li>Toque em "Adicionar à Tela de Início".</li></ol><h2>Android</h2><ol><li>Abra este endereço no Chrome.</li><li>Toque nos três pontos.</li><li>Toque em "Instalar app" ou "Adicionar à tela inicial".</li></ol>',
+  ev() {
+    const e = ev(V.id); if (!e) return voltar('home') + '<p>Evento não encontrado.</p>';
+    const me = minha(e.id), ab = e.status == 'aberto' && hoje() <= e.prazo, tr = T.trab.filter((t) => t.evento_id == e.id), pode = !e.sessao_grau || !eu.grau || nivel(eu.grau) >= nivel(e.sessao_grau);
+    const b = (r, t, l, c = '') => `<button class="btn ${c}" data-a="responder" data-r="${r}">${t ? `<b>${t}</b>` : ''}${l}</button>`, aba = (k, t) => `<button data-a="aba" data-k="${k}" aria-pressed="${(V.aba || '') == k}">${t}</button>`;
+    return `${voltar('home')}<h1>${esc(e.nome)}</h1><p>${DL(e.data)}<br>${e.sessao_grau ? `Sessão de ${e.sessao_grau} às ${H(e.sessao_hora)}. Ágape às ${H(e.hora)}` : H(e.hora)}</p>${contagem(e)}
+    ${me ? `<p class="${me.resposta == 'N' ? '' : 'ok'}"><b>${{ SA: 'Você confirmou: sessão e ágape.', S: 'Você confirmou: só a sessão.', A: 'Você confirmou: ágape.', N: 'Você avisou que não vai.' }[me.resposta]}</b></p>` : ''}
+    ${me && me.resposta != 'N' && ab ? `<button class="btn w" data-a="ir" data-s="conv" data-id="${e.id}">${I('mais')}Levar convidado</button>` : ''}
+    <div class="seg tabs">${aba('', 'Quem vai')}${aba('c', 'Cardápio')}${e.sessao_grau && (e.ordem_do_dia.length || tr.length) ? aba('o', 'Sessão') : ''}</div>
+    ${V.aba == 'c' ? `<ul class="menu">${e.cardapio.map((m) => `<li>${esc(m)}</li>`).join('') || '<li>A definir</li>'}</ul><p><b>${preco(e)}</b><br><span class="mut">Bebidas ${e.bebidas_inclusas ? 'inclusas' : 'à parte'}. ${esc(e.local)}</span></p>${me && /A/.test(me.resposta) && ab ? `<form data-f="restricao"><label for="rt">Restrição alimentar</label><input id="rt" value="${esc(T.priv[me.id]?.restricao)}" placeholder="Exemplo: sem lactose"><p class="sm mut">Só você e os administradores veem.</p><button class="btn w">Salvar restrição</button></form>` : ''}` : V.aba == 'o' ? `${e.ordem_do_dia.length ? `<h2>Ordem do dia</h2><ul class="menu">${e.ordem_do_dia.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}${tr.length ? `<h2>Apresentação de trabalhos</h2><ul class="menu">${tr.map((t) => `<li>${esc(t.titulo)}<br><span class="sm mut">${esc(t.autor)}</span></li>`).join('')}</ul>` : ''}` : lista(e)}
+    ${ab && (!me || V.muda) ? `<div class="bar"><p style="margin-top:0"><b>Você vai?</b> <span class="mut">Responda até ${D(e.prazo)}.</span></p><div class="ans">${e.sessao_grau && pode ? b('SA', 'S + A', 'Sessão e ágape', 'p') + b('S', 'S', 'Só sessão') : b('A', e.sessao_grau ? 'A' : '', e.sessao_grau ? 'Só ágape' : 'Vou participar', 'p')}${b('N', '', 'Não vou', 'd')}</div></div>` : ab ? '<button class="btn w" data-a="muda">Mudar minha resposta</button>' : '<p>A lista está fechada. Para alterar, fale com o Mestre de Banquetes.</p>'}`;
+  },
+  conv() { const e = ev(V.id); return `${voltar('ev', e.id)}<h1>Levar convidado</h1><p>${esc(e.nome)}, ${DL(e.data)}</p><form data-f="convidado"><label for="cn">Nome</label><input id="cn" required maxlength="120"><label for="cg">Grau</label><select id="cg">${opt(GR.map((x) => [x, x]), 'Mestre')}</select><label for="cl">Loja</label><input id="cl" maxlength="120" placeholder="Nome e número da Loja">${e.sessao_grau ? `<label for="cr">Participa de</label><select id="cr">${opt([['SA', 'S + A: sessão e ágape'], ['S', 'S: só sessão'], ['A', 'A: só ágape']])}</select>` : ''}<label class="chk"><input type="checkbox" id="ck">O convidado autoriza guardar nome, grau e Loja para as próximas visitas</label><p class="mut">${{ loja: 'Neste evento, a Loja paga o ágape do visitante.', anfitriao: 'O valor do ágape soma no seu.', proprio: 'O visitante paga o próprio ágape.' }[e.visitante_paga]}</p><button class="btn p w">Incluir na lista</button></form>`; },
+};
+const MN = [['eventos', 'cal', 'Sessões e eventos'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações']];
+const AD = {
+  eventos: () => `<h1>Sessões e eventos</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="form">${I('mais')}Nova sessão ou evento</button></div>${T.eventos.slice().reverse().map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span><br>${TAG[e.status]}</div><button class="btn s" data-a="ir" data-s="evd" data-id="${e.id}">Abrir</button></div>`).join('') || '<p>Nenhum evento cadastrado. Comece pela próxima sessão.</p>'}`,
+  evd() {
+    const e = ev(V.id); if (!e) return voltar('eventos') + '<p>Evento não encontrado.</p>'; const comp = T.comp.filter((c) => c.evento_id == e.id), n = parts(e.id).filter((x) => /A/.test(x.resposta)).length, bt = (k, t) => `<button class="btn" data-a="copiar" data-k="${k}">${t}</button>`;
+    return `${voltar('eventos')}<h1>${esc(e.nome)}</h1><p>${DL(e.data)} · ${preco(e)} ${TAG[e.status]}</p><div class="rowb">${e.status == 'rascunho' ? '<button class="btn p" data-a="abrir">Abrir lista aos irmãos</button>' : ''}${e.status != 'encerrado' ? `<button class="btn" data-a="ir" data-s="form" data-id="${e.id}">Editar</button>` : ''}<button class="btn" data-a="ir" data-s="arte" data-id="${e.id}">Convite em PDF ou imagem</button></div>${e.status == 'rascunho' ? '<p>Os irmãos só veem o evento depois que você abrir a lista.</p>' : `<div class="rowb">${bt('convite', 'Copiar convite')}${e.status == 'aberto' ? bt('falta', 'Copiar cobrança') : ''}${bt('lista', 'Copiar lista')}</div>${contagem(e)}${lista(e, true)}`}${comp.length ? `<h2>Lista de compras para ${n}</h2>${comp.map((c) => `<div class="li"><span>${esc(c.item)}</span><b class="v">${(Math.round(c.qtd_pessoa * n * 100) / 100).toLocaleString('pt-BR')} ${esc(c.unidade)}</b></div>`).join('')}` : ''}`;
+  },
+  form() {
+    const e = ev(V.id) || { nome: 'Sessão e ágape', tipo: 'Ágape', data: mais(7), sessao_grau: 'Aprendiz', sessao_hora: '20:00', hora: '21:30', local: '', prazo: mais(5), vagas: 40, cobranca: 'fixo', valor: 0, visitante_paga: 'loja', cardapio: [], ordem_do_dia: [], ordem_no_convite: true }, tr = T.trab.filter((t) => t.evento_id == e.id), co = T.comp.filter((c) => c.evento_id == e.id);
+    const f = (id, l, v, t = 'text', x = '') => `<div><label for="${id}">${l}</label><input id="${id}" type="${t}" value="${esc(v)}" ${x}></div>`, s = (id, l, o, v) => `<div><label for="${id}">${l}</label><select id="${id}">${opt(o, v)}</select></div>`, ta = (id, l, v, r = 4, p = '') => `<label for="${id}">${l}</label><textarea id="${id}" rows="${r}" placeholder="${p}">${esc(v)}</textarea>`;
+    return `${voltar(V.id ? 'evd' : 'eventos', V.id)}<h1>${V.id ? 'Editar' : 'Nova sessão ou evento'}</h1><form data-f="evento"><div class="g2">${f('nome', 'Nome', e.nome, 'text', 'required maxlength="80"')}${s('tipo', 'Tipo', ['Ágape', 'Jantar festivo', 'Churrasco', 'Outro'].map((x) => [x, x]), e.tipo)}${f('data', 'Data', e.data, 'date', 'required')}${s('grau', 'Sessão', [['', 'Sem sessão'], ...GR.slice(0, 3).map((x) => [x, 'Sessão de ' + x])], e.sessao_grau || '')}${f('hs', 'Hora da sessão', H(e.sessao_hora) || '20:00', 'time')}${f('hora', 'Hora do ágape', H(e.hora), 'time', 'required')}${f('local', 'Local', e.local)}${f('prazo', 'Confirmar até', e.prazo, 'date', 'required')}${f('vagas', 'Vagas no ágape', e.vagas, 'number', 'min="1" required')}${s('cob', 'Cobrança', [['fixo', 'Valor fixo'], ['rateado', 'Rateado'], ['gratuito', 'Gratuito']], e.cobranca)}${f('valor', 'Valor por pessoa', String(e.valor || '').replace('.', ','), 'text', 'inputmode="decimal"')}${s('vis', 'Ágape do visitante', [['loja', 'A Loja paga'], ['anfitriao', 'O anfitrião paga'], ['proprio', 'O visitante paga']], e.visitante_paga)}${s('beb', 'Bebidas', [['', 'À parte'], ['1', 'Inclusas']], e.bebidas_inclusas ? '1' : '')}</div>
+    ${ta('ordem', 'Ordem do dia, um item por linha', e.ordem_do_dia.join('\n'))}<label class="chk"><input type="checkbox" id="onc"${e.ordem_no_convite ? ' checked' : ''}>Mostrar a ordem do dia no convite</label>${ta('trab', 'Apresentação de trabalhos: título; quem apresenta', tr.map((t) => [t.titulo, t.autor].filter(Boolean).join('; ')).join('\n'), 3, 'O simbolismo da régua; Ir∴ Nome')}${ta('card', 'Cardápio, um prato por linha', e.cardapio.join('\n'))}${ta('comp', 'Compras: item; quantidade por pessoa; unidade', co.map((c) => [c.item, String(+c.qtd_pessoa).replace('.', ','), c.unidade].join('; ')).join('\n'), 3, 'Costela; 0,45; kg')}<button class="btn p w">Salvar</button></form>`;
+  },
+  arte() { const e = ev(V.id); return `${voltar('evd', e.id)}<h1>Convite</h1><img class="arte" id="arte" alt="Convite: ${esc(e.nome)}"><p id="aviso"></p><div class="rowb" id="saida" hidden><button class="btn p" data-a="enviar" data-t="jpg">Enviar imagem</button><button class="btn p" data-a="enviar" data-t="pdf">Enviar PDF</button><button class="btn" data-a="baixar" data-t="pdf">Baixar PDF</button><button class="btn" data-a="baixar" data-t="jpg">Baixar JPG</button><button class="btn" data-a="baixar" data-t="png">Baixar PNG</button></div>`; },
+  acessos: () => `<h1>Irmãos e acessos</h1><p class="mut">Gere o código e envie ao irmão. Ele vale 7 dias, serve uma vez e também troca o PIN esquecido.</p>${T.irmaos.filter((i) => i.ativo).map((i) => `<div class="li"><div><b>Ir∴ ${esc(i.nome)}</b><br><span class="sm mut">${esc(i.grau)}</span> ${i.user_id ? '<span class="tag g">Com acesso</span>' : '<span class="tag">Sem acesso</span>'}</div>${!i.adm || eu.super_adm ? `<button class="btn s" data-a="codigo" data-id="${i.id}">Gerar código</button>` : ''}</div>`).join('')}`,
+  cod() { const i = pe(V.id); return `${voltar('acessos')}<h1>Código de acesso</h1><p>Ir∴ ${esc(i.nome)}</p><p class="big">${esc(V.cod)}</p><button class="btn p w" data-a="copiar" data-k="codigo">Copiar mensagem para o irmão</button><p class="mut">Envie só na conversa particular dele. Este código não aparece de novo.</p>`; },
+  cfg: () => `<h1>Configurações</h1><h2>Moldura do convite e do certificado</h2><p>Envie uma vez a imagem da moldura, em JPG. Ela fica guardada no banco e só abre para quem emite.</p><label for="mold">Imagem da moldura</label><input id="mold" type="file" accept="image/jpeg"><p id="mst" class="mut"></p>`,
+};
+
+function login() {
+  $('#topo').hidden = true; const n = V.novo;
+  app.innerHTML = `<main class="login"><img alt="Brasão da Loja Cavaleiros de Adonhiram 204" src="img/brasao.webp"><h1 style="margin-top:14px">Ágapes 204</h1><form data-f="login"><label for="cim">CIM</label><input id="cim" inputmode="numeric" autocomplete="username" required maxlength="8">${n ? '<label for="cod">Código recebido</label><input id="cod" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12">' : ''}<label for="pin">${n ? 'Crie um PIN de 6 números' : 'PIN'}</label><input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="${n ? 'new' : 'current'}-password" required maxlength="6">${n ? '<label for="pin2">Repita o PIN</label><input id="pin2" class="pin" type="password" inputmode="numeric" autocomplete="new-password" required maxlength="6">' : ''}<button class="btn p w">${n ? 'Criar acesso' : 'Entrar'}</button></form><button class="btn w" data-a="novo">${n ? 'Já tenho PIN' : 'Primeiro acesso ou esqueci o PIN'}</button></main>`;
+}
+function draw(topo) {
+  if (!eu) return login();
+  $('#topo').hidden = false; $('#visao').hidden = !eu.adm;
+  $('#visao').innerHTML = [['irmao', 'Irmão'], ['adm', 'Adm']].map(([k, t]) => `<button data-a="visao" data-m="${k}" aria-pressed="${V.m == k}">${t}</button>`).join('');
+  if (V.m == 'irmao') app.innerHTML = `<main class="ph">${IR[V.s]()}</main>`;
+  else { const c = { evd: 'eventos', form: 'eventos', arte: 'eventos', cod: 'acessos' }[V.s] || V.s; app.innerHTML = `<button class="ham" data-a="ham" aria-expanded="false">${I('menu')}Menu: ${MN.find((m) => m[0] == c)[2]}</button><div class="adm"><nav class="side" aria-label="Menu do administrador">${MN.map((m) => `<button data-a="ir" data-s="${m[0]}" aria-current="${m[0] == c}">${I(m[1])}${m[2]}</button>`).join('')}</nav><main class="main">${AD[V.s]()}</main></div>`; }
+  if (topo) scrollTo(0, 0);
+  if (V.s == 'arte') montar();
+}
+async function recarrega(topo) { const v = ++vez; await dados(); if (v == vez && eu) draw(topo); }
+
+/* ---------- convite ---------- */
+let arqs = null, fundo = null, nomeArq = '';
+async function moldura() { if (!fundo) { const { data } = await db.storage.from('arte').download('moldura.jpg'); if (data) fundo = URL.createObjectURL(data); } return fundo; }
+async function montar() {
+  const e = ev(V.id); arqs = null;
+  try {
+    const f = await moldura(); if (!f) { if ($('#aviso')) $('#aviso').textContent = 'Falta enviar a moldura em Configurações.'; return; }
+    const c = await arte({ tipo: 'conv', fundo: f, vm: vm(e.data), e: { nome: e.nome, data: e.data, hora: H(e.hora), prazo: e.prazo, local: e.local, menu: e.cardapio, ord: e.ordem_do_dia, ordc: e.ordem_no_convite, trab: T.trab.filter((t) => t.evento_id == e.id).map((t) => [t.titulo, t.autor || '']), sessao: e.sessao_grau ? { grau: e.sessao_grau, hora: H(e.sessao_hora), local: e.local } : null } });
+    const [jpg, png, pdf] = [await blob(c, 'image/jpeg', .9), await blob(c, 'image/png'), await emPDF(c)];
+    if (V.s != 'arte' || V.id != e.id) return;
+    arqs = { jpg, png, pdf }; nomeArq = 'Convite ' + e.data; $('#arte').src = URL.createObjectURL(jpg); $('#saida').hidden = false;
+    if (!navigator.canShare?.({ files: [new File([jpg], 'a.jpg', { type: 'image/jpeg' })] })) document.querySelectorAll('[data-a=enviar]').forEach((b) => (b.hidden = true));
+  } catch (x) { toast(erro(x)); }
+}
+const texto = {
+  convite(e) { const tr = T.trab.filter((t) => t.evento_id == e.id); return `*${e.nome}*\n${DL(e.data)}${e.sessao_grau ? `\nSessão de ${e.sessao_grau} às ${H(e.sessao_hora)}\nÁgape às ${H(e.hora)}` : `, ${H(e.hora)}`}${e.local ? '\n' + e.local : ''}${e.sessao_grau && e.ordem_no_convite && e.ordem_do_dia.length ? '\n\n*Ordem do dia*\n' + e.ordem_do_dia.map((o) => '- ' + o).join('\n') : ''}${tr.length ? '\n\n*Trabalhos*\n' + tr.map((t) => '- ' + t.titulo + (t.autor ? ', ' + t.autor : '')).join('\n') : ''}${e.cardapio.length ? '\n\n*Cardápio*\n' + e.cardapio.map((o) => '- ' + o).join('\n') : ''}\n\n${preco(e)}\nConfirme até ${D(e.prazo)}: ${link()}${ass(e.data)}`; },
+  falta(e) { const s = new Set(parts(e.id).map((p) => p.irmao_id)); return `*${e.nome}*, ${DL(e.data)}\n\nAinda faltam responder:\n${T.irmaos.filter((i) => i.ativo && !s.has(i.id)).map((i) => '- Ir∴ ' + i.nome).join('\n')}\n\nResponda até ${D(e.prazo)}: ${link()}${ass(e.data)}`; },
+  lista: (e) => `*${e.nome}*, ${DL(e.data)}\n\n${parts(e.id).filter((p) => p.resposta != 'N').map((x, i) => `${n2(i)} ${nm(x)}${x.convidado_loja ? ` (${x.convidado_loja})` : ''}: ${BG[x.resposta]}`).join('\n')}`,
+  codigo: () => `Meu irmão, este é o seu acesso ao app Ágapes 204.\n\n1. Abra ${link()}\n2. Toque em "Primeiro acesso ou esqueci o PIN"\n3. Informe o seu CIM e o código *${V.cod}*\n4. Crie um PIN de 6 números\n\nO código vale 7 dias e só pode ser usado uma vez. Não repasse.\n\nTFA∴`,
+};
+const link = () => location.origin + location.pathname, ass = (d) => (vm(d) ? `\n\nIr∴ ${vm(d)}\nVenerável Mestre` : '');
+
+/* ---------- ações ---------- */
+const A = {
+  novo() { V.novo = !V.novo; login(); },
+  async sair() { await db.auth.signOut({ scope: 'local' }); },
+  visao(b) { V = { m: b.m, s: b.m == 'adm' ? 'eventos' : 'home' }; draw(1); recarrega().catch((e) => toast(erro(e))); },
+  ham(b, el) { el.setAttribute('aria-expanded', $('.side').classList.toggle('open')); },
+  async ir(b) { $('#toast').hidden = true; V = { m: V.m, s: b.s, id: b.id || null }; draw(1); if (V.m == 'irmao' && b.s == 'ev') rpc('ver_evento', { p_evento: b.id }).catch(console.error); if (['home', 'ev', 'eventos', 'evd'].includes(b.s)) await recarrega(); if (b.s == 'cfg') { const f = await moldura(); if ($('#mst')) $('#mst').textContent = f ? 'Moldura já enviada. Uma nova substitui a atual.' : 'Nenhuma moldura enviada.'; } },
+  aba(b) { V.aba = b.k; draw(); }, muda() { V.muda = 1; draw(); },
+  async responder(b) { const f = async () => { await rpc('responder', { p_evento: V.id, p_resposta: b.r }); V.muda = 0; await recarrega(1); toast(b.r == 'N' ? 'Resposta registrada: não vai.' : 'Presença confirmada: ' + BG[b.r] + '.'); }; if (b.r == 'N' && T.part.some((p) => p.evento_id == V.id && p.anfitriao_id == eu.id)) return ask('Seus convidados também saem da lista. Confirma?', 'Sim, não vou', () => faz(f)); await f(); },
+  retirar(b) { ask('Retirar este convidado da lista?', 'Retirar', () => faz(async () => { await rpc('retirar_convidado', { p_participacao: b.id }); await recarrega(); })); },
+  abrir() { ask('Abrir a lista para todos os irmãos?', 'Abrir lista', () => faz(async () => { await rpc('abrir_evento', { p_evento: V.id }); await recarrega(); toast('Lista aberta.'); })); },
+  async copiar(b) { const t = texto[b.k](ev(V.id)); try { await navigator.clipboard.writeText(t); toast('Copiado. Agora é só colar no WhatsApp.'); } catch { ask(t, 'Entendi', () => {}); } },
+  codigo(b) { const i = pe(b.id); ask(`Gerar código para Ir∴ ${i.nome}?${i.user_id ? ' Com ele, o PIN atual pode ser trocado.' : ''}`, 'Gerar código', () => faz(async () => { const c = await rpc('gerar_codigo_acesso', { p_irmao: b.id }); V = { m: 'adm', s: 'cod', id: b.id, cod: c }; draw(1); })); },
+  async enviar(b) { const f = new File([arqs[b.t]], `${nomeArq}.${b.t}`, { type: arqs[b.t].type }); try { await navigator.share({ files: [f] }); } catch (e) { if (e.name != 'AbortError') toast('Não foi possível abrir o compartilhamento. Use Baixar.'); } },
+  baixar(b) { const a = document.createElement('a'), u = URL.createObjectURL(arqs[b.t]); a.href = u; a.download = `${nomeArq}.${b.t}`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); },
+};
+const F = {
+  async login() {
+    const cim = $('#cim').value.trim(), pin = $('#pin').value, novo = !!V.novo; if (!/^\d{6}$/.test(pin)) return toast('O PIN tem 6 números.'); if (novo && pin != $('#pin2').value) return toast('Os dois PINs não são iguais.');
+    const r = await fetch(URL_BANCO + '/functions/v1/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CHAVE }, body: JSON.stringify({ acao: novo ? 'criar' : 'entrar', cim, pin, codigo: novo ? $('#cod').value.trim() : undefined }) }), j = await r.json().catch(() => ({}));
+    if (!r.ok) return toast(j.erro || 'Não foi possível entrar agora. Tente de novo.'); ok(await db.auth.setSession(j));
+  },
+  async restricao() { await rpc('responder', { p_evento: V.id, p_resposta: minha(V.id).resposta, p_restricao: $('#rt').value }); await recarrega(); toast('Restrição salva.'); },
+  async convidado() { const e = ev(V.id); await rpc('levar_convidado', { p_evento: V.id, p_nome: $('#cn').value, p_grau: $('#cg').value, p_loja: $('#cl').value, p_resposta: $('#cr')?.value || 'A', p_guardar: $('#ck').checked }); V = { m: 'irmao', s: 'ev', id: e.id }; await recarrega(1); toast('Convidado incluído na lista.'); },
+  async evento() {
+    const v = (i) => $('#' + i).value.trim(), g = v('grau'), o = { nome: v('nome'), tipo: v('tipo'), data: v('data'), hora: v('hora'), local: v('local') || null, prazo: v('prazo'), vagas: +v('vagas'), cobranca: v('cob'), valor: num(v('valor')), visitante_paga: v('vis'), bebidas_inclusas: !!v('beb'), sessao_grau: g || null, sessao_hora: g ? v('hs') || '20:00' : null, ordem_do_dia: linhas(v('ordem')), ordem_no_convite: $('#onc').checked, cardapio: linhas(v('card')) };
+    if (o.prazo > o.data) return toast('O prazo precisa ser até a data do evento.'); if (o.cobranca == 'fixo' && o.valor <= 0) return toast('Informe o valor por pessoa.');
+    const tr = linhas(v('trab')).map((l, i) => { const [t, a] = l.split(';').map((x) => x.trim()); return { titulo: t, autor: a || null, ordem: i }; }).filter((t) => t.titulo), co = linhas(v('comp')).map((l) => { const [i, q, u] = l.split(';').map((x) => x.trim()); return { item: i, qtd_pessoa: num(q || 0), unidade: u || 'un' }; }).filter((c) => c.item);
+    const novo = !V.id; let id = V.id; if (novo) id = ok(await db.from('eventos').insert(o).select('id').single()).id; else ok(await db.from('eventos').update(o).eq('id', id)); V.id = id;
+    for (const [t, l, ant] of [['evento_trabalhos', tr, T.trab], ['evento_compras', co, T.comp]]) { const velhos = ant.filter((x) => x.evento_id == id).map((x) => x.id); if (l.length) ok(await db.from(t).insert(l.map((x) => ({ ...x, evento_id: id })))); if (velhos.length) ok(await db.from(t).delete().in('id', velhos)); }
+    V = { m: 'adm', s: 'evd', id }; await recarrega(1); toast(novo ? 'Salvo como rascunho. Confira e abra a lista.' : 'Alterações salvas.');
+  },
+};
+async function faz(fn, bt) { if (bt?.disabled) return; if (bt) bt.disabled = true; try { await fn(); } catch (e) { toast(erro(e)); } finally { if (bt) bt.disabled = false; } }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) faz(() => A[b.dataset.a](b.dataset, b), /^(ir|aba|visao|ham)$/.test(b.dataset.a) ? null : b); });
+document.addEventListener('submit', (e) => { const f = e.target.dataset.f; if (f) { e.preventDefault(); faz(() => F[f](), e.target.querySelector('button.p, button.w')); } });
+document.addEventListener('change', (e) => { if (e.target.id == 'mold' && e.target.files[0]) faz(async () => { const f = e.target.files[0]; if (f.type != 'image/jpeg' || f.size > 3e6) return toast('Envie um JPG de até 3 MB.'); ok(await db.storage.from('arte').upload('moldura.jpg', f, { upsert: true, contentType: 'image/jpeg' })); fundo = null; $('#mst').textContent = 'Moldura enviada.'; toast('Moldura enviada.'); }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && eu && ['home', 'ev', 'eventos', 'evd'].includes(V.s) && !V.muda && !$('#dlg').open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) recarrega().catch(console.error); });
+
+async function entrar(sessao) {
+  if (!sessao) { eu = null; T = {}; fundo = null; V = { m: 'irmao', s: 'home' }; return login(); }
+  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; $('#toast').hidden = true; draw(1); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
+}
+A.tentar = () => location.reload();
+let usuario;
+db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);

@@ -1,0 +1,11 @@
+alter table public.eventos add ordem_do_dia text[] not null default '{}', add ordem_no_convite boolean not null default true;
+grant insert(ordem_do_dia,ordem_no_convite), update(ordem_do_dia,ordem_no_convite) on public.eventos to authenticated;
+create table public.evento_trabalhos(id uuid primary key default gen_random_uuid(), evento_id uuid not null references public.eventos(id) on delete cascade, titulo text not null check (btrim(titulo)<>''), autor text, ordem smallint not null default 0);
+create index on public.evento_trabalhos(evento_id);
+alter table public.evento_trabalhos enable row level security;
+revoke all on public.evento_trabalhos from anon, authenticated;
+grant select, insert, update, delete on public.evento_trabalhos to authenticated;
+create policy ler on public.evento_trabalhos for select to authenticated using ((select app.e_adm()) or exists(select 1 from public.eventos e where e.id=evento_id and e.status<>'rascunho' and (select app.eu()) is not null));
+create policy adm_inclui on public.evento_trabalhos for insert to authenticated with check ((select app.e_adm()));
+create policy adm_altera on public.evento_trabalhos for update to authenticated using ((select app.e_adm())) with check ((select app.e_adm()));
+create policy adm_exclui on public.evento_trabalhos for delete to authenticated using ((select app.e_adm()));
