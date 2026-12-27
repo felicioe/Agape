@@ -1,7 +1,7 @@
 // Geladeira, conta corrente, faturas, pagamentos do ágape e caixa.
 export function modFinancas(X) {
   const { db, $, esc, R, num, hoje, D, DL, I, opt, toast, ask, rpc, ok, pe, ev, nm, parts, voltar, recarrega, draw, faz, cota } = X;
-  const PRONTAS = [['pilsen', 'Lata de cerveja'], ['zero', 'Lata sem álcool'], ['longneck', 'Long neck'], ['cola', 'Lata de cola'], ['guarana', 'Lata de guaraná'], ['agua', 'Água mineral'], ['gas', 'Água com gás'], ['uva', 'Suco de uva']];
+  const PRONTAS = [['pilsen', 'Lata de cerveja'], ['zero', 'Lata sem álcool'], ['longneck', 'Long neck'], ['cola', 'Lata de cola'], ['colazero', 'Lata de cola zero'], ['cola2', 'Garrafa de cola 2 L'], ['colazero2', 'Garrafa de cola zero 2 L'], ['guarana', 'Lata de guaraná'], ['agua', 'Água mineral'], ['gas', 'Água com gás'], ['uva', 'Suco de uva']];
   const foto = (p) => (!p ? 'img/bebidas/agua.svg' : p.startsWith('pronta:') ? `img/bebidas/${p.slice(7)}.svg` : db.storage.from('bebidas').getPublicUrl(p).data.publicUrl);
   const img = (b) => `<img alt="" loading="lazy" src="${esc(foto(b.foto_path))}"${b.foto_path && !b.foto_path.startsWith('pronta:') ? '' : ' style="object-fit:contain;padding:6px"'}>`;
   const soma = (l, f) => l.reduce((a, x) => a + +f(x), 0), dia = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
