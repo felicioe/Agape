@@ -110,3 +110,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 
 - `votacoes`: tipo (`cardapio`, `data`, `local`, `simnao`, `livre`) e `multipla`. `votacao_opcoes.icone` guarda o emoji.
 - `criar_enquete` grava a pergunta e de 2 a 12 opções de uma vez. `votar_opcoes` troca o voto inteiro do irmão. `eleitores_votacao` conta quem votou, sem dizer quem.
+
+## Agenda
+
+- `agenda`: datas do GOSC e da Loja sem lista. Os eventos da Loja entram na tela a partir de `eventos`. `importar_agenda(p_origem, p_itens)` atualiza hora e local quando a mesma data e título já existem.

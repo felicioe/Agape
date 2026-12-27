@@ -1,0 +1,34 @@
+// Agenda: eventos da Loja (com lista) mais as datas importadas da Loja e do GOSC.
+export function modAgenda(X) {
+  const { db, $, esc, hoje, D, H, I, toast, ask, rpc, ok, voltar, recarrega, faz, draw } = X;
+  const ORI = { loja: 'Loja', gosc: 'GOSC' }, dt = (d) => new Date(d + 'T12:00:00'), mes = (d, o) => dt(d).toLocaleDateString('pt-BR', o).replace('.', '');
+  const ler = async () => { X.T.ag = ok(await db.from('agenda').select('*').gte('data', hoje()).order('data').order('hora').limit(1000)); };
+  const itens = (o) => [...X.T.ag.filter((x) => x.origem == o), ...(o == 'loja' ? X.T.eventos.filter((e) => e.status != 'rascunho' && e.data >= hoje()).map((e) => ({ ev: e.id, data: e.data, hora: e.sessao_hora || e.hora, titulo: e.nome, local: e.local })) : [])].sort((a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || '')));
+  const linha = (x, fim = '') => `<span class="dia"><b>${x.data.slice(8)}</b>${mes(x.data, { month: 'short' })}</span><span class="agt"><b>${esc(x.titulo)}</b><span class="mut">${[mes(x.data, { weekday: 'long' }), x.hora && H(x.hora)].filter(Boolean).join(', ')}</span>${x.local ? `<span class="mut">${esc(x.local)}</span>` : ''}${x.ev ? '<span class="tag y">Ver quem vai</span>' : ''}</span>${fim}`;
+  const porMes = (l, f) => { let m = ''; return l.map((x) => { const k = x.data.slice(0, 7), t = k == m ? '' : `<h2 class="mes">${mes(x.data, { month: 'long' })} de ${k.slice(0, 4)}</h2>`; m = k; return t + f(x); }).join(''); };
+
+  // Uma data por linha: "25/01/2027; 20:00; Título; Local". Aceita também colar de planilha (tabulação).
+  const data = (t) => { const m = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/.exec(t); if (!m) return null; const f = (a) => `${a}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; let a = m[3] ? (m[3].length == 2 ? '20' + m[3] : m[3]) : hoje().slice(0, 4); if (!m[3] && f(a) < hoje()) a = String(+a + 1); const d = new Date(f(a) + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) == f(a) ? f(a) : null; };
+  const hora = (t) => { const m = /^(\d{1,2})(?::(\d{2})|h(\d{2})?)$/i.exec(t.replace(/\s/g, '')); return m && +m[1] < 24 && +(m[2] || m[3] || 0) < 60 ? `${m[1].padStart(2, '0')}:${m[2] || m[3] || '00'}` : null; };
+  const interpreta = (txt) => { const bons = [], ruins = []; for (const l of txt.split('\n').map((x) => x.trim()).filter(Boolean)) { const p = l.split(/\s*[;\t|]\s*/).filter(Boolean), d = data(p.shift() || ''), h = p.length ? hora(p[0]) : null; if (h) p.shift(); if (d && p[0]?.length > 1) bons.push({ data: d, hora: h || '', titulo: p[0].slice(0, 200), local: p.slice(1).join(', ').slice(0, 200) }); else ruins.push(l); } return { bons, ruins }; };
+
+  X.mini.unshift(() => ({ i: 'cal', t: 'Agenda', a: 'data-a="ir" data-s="agenda"' }));
+  return {
+    PAI: { agimp: 'agendas' }, CAR: { agenda: ler, agendas: ler },
+    IR: { agenda() { const o = X.V.k || 'loja', l = itens(o); return `${voltar('home')}<h1>Agenda</h1><div class="seg tabs">${Object.entries(ORI).map(([k, t]) => `<button data-a="abaAg" data-k="${k}" aria-pressed="${k == o}">${t}</button>`).join('')}</div>${porMes(l, (x) => (x.ev ? `<button class="ag" data-a="ir" data-s="ev" data-id="${x.ev}">${linha(x)}</button>` : `<div class="ag">${linha(x)}</div>`)) || `<p>${o == 'loja' ? 'Nenhum encontro marcado.' : 'A agenda do GOSC ainda não foi incluída.'}</p>`}`; } },
+    AD: {
+      agendas() { const o = X.V.k || 'gosc', l = X.T.ag.filter((x) => x.origem == o); return `<h1>Agenda</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="agimp" data-k="${o}">${I('mais')}Incluir datas</button></div><div class="seg tabs">${['gosc', 'loja'].map((k) => `<button data-a="abaAg" data-k="${k}" aria-pressed="${k == o}">${ORI[k]}</button>`).join('')}</div>${o == 'loja' ? '<p class="mut">Os eventos com lista já aparecem sozinhos na agenda. Aqui ficam só as outras datas.</p>' : ''}${porMes(l, (x) => `<div class="ag">${linha(x, `<button class="btn s" data-a="tiraAg" data-id="${x.id}">Excluir</button>`)}</div>`) || '<p>Nenhuma data.</p>'}`; },
+      agimp() {
+        const p = X.V.prev; return `${voltar('agendas')}<h1>Incluir datas</h1>${p ? `<p><b>${p.bons.length}</b> ${p.bons.length == 1 ? 'data pronta' : 'datas prontas'} para a agenda ${X.V.o == 'loja' ? 'da Loja' : 'do GOSC'}.</p>${p.ruins.length ? `<p class="bad"><b>Não entendi ${p.ruins.length == 1 ? 'esta linha' : 'estas linhas'}:</b><br>${p.ruins.map(esc).join('<br>')}</p>` : ''}${p.bons.map((x) => `<div class="ag">${linha(x)}</div>`).join('')}<div class="rowb">${p.bons.length ? '<button class="btn p" data-a="gravaAg">Incluir na agenda</button>' : ''}<button class="btn" data-a="voltaAg">Corrigir</button></div>`
+          : `<form data-f="agprev"><label for="ago">Agenda</label><select id="ago">${X.opt([['gosc', 'GOSC'], ['loja', 'Loja']], X.V.o || X.V.k || 'gosc')}</select><label for="agt">Datas, uma por linha</label><textarea id="agt" rows="9" required placeholder="25/01/2027; 20:00; Sessão magna; Florianópolis">${esc(X.V.txt || '')}</textarea><p class="sm mut">Escreva data, hora, título e local, separados por ponto e vírgula. Hora e local são opcionais. Também dá para copiar as colunas de uma planilha e colar aqui.</p><button class="btn p w">Conferir</button></form>`}`;
+      },
+    },
+    F: { agprev() { const txt = $('#agt').value, o = $('#ago').value; X.V.txt = txt; X.V.o = o; X.V.prev = interpreta(txt); draw(1); } },
+    A: {
+      abaAg(b) { X.V.k = b.k; draw(); },
+      voltaAg() { X.V.prev = null; draw(1); },
+      async gravaAg() { const n = await rpc('importar_agenda', { p_origem: X.V.o, p_itens: X.V.prev.bons }); X.V = { m: 'adm', s: 'agendas', k: X.V.o }; await recarrega(1); toast(n == 1 ? '1 data incluída.' : `${n} datas incluídas.`); },
+      tiraAg(b) { const x = X.T.ag.find((y) => y.id == b.id); ask(`Excluir "${x.titulo}", de ${D(x.data)}?`, 'Excluir', () => faz(async () => { ok(await db.from('agenda').delete().eq('id', b.id)); await recarrega(); toast('Data excluída.'); })); },
+    },
+  };
+}
