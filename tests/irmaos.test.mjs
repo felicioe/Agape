@@ -9,7 +9,7 @@ function montar() {
   const chamadas = [], campos = {}, avisos = [];
   const X = {
     $: id => ({ value: campos[id]?.value ?? '', checked: campos[id]?.checked ?? false }),
-    esc, opt: () => '', GR: ['Aprendiz','Companheiro','Mestre','Mestre Instalado'],
+    esc, hoje: () => '2026-12-27', opt: () => '', GR: ['Aprendiz','Companheiro','Mestre','Mestre Instalado'],
     T: { irmaos: [{ id: '1', nome: '<Nome>', grau: 'Mestre', ativo: true }] },
     V: { m: 'adm', s: 'editarIrmao', id: '1' },
     pe: () => null, rpc: async (nome, args) => {
