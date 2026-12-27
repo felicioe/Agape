@@ -12,7 +12,7 @@ begin
     raise exception 'Escrita direta no cadastro ainda concedida';
   end if;
   if has_function_privilege('anon','public.ficha_irmao(uuid)','EXECUTE')
-     or has_function_privilege('anon','public.gravar_irmao(uuid,text,text,text,boolean,boolean,integer,integer)','EXECUTE') then
+     or has_function_privilege('anon','public.gravar_irmao(uuid,text,text,text,boolean,boolean,integer,integer,date)','EXECUTE') then
     raise exception 'Função disponível para anon';
   end if;
   if not (select relrowsecurity from pg_class where oid='app.historico_graus'::regclass) then
