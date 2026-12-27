@@ -5,6 +5,7 @@ import { modFinancas } from './financas.js';
 import { modVida } from './vida.js';
 import { modAlertas } from './alertas.js';
 import { modAcesso } from './acesso.js';
+import { instalado, convidaInstalar } from './instalar.js';
 
 const db = window.supabase.createClient(URL_BANCO, CHAVE);
 const $ = (s) => document.querySelector(s), app = $('#app');
@@ -66,9 +67,8 @@ const IR = {
     const l = T.eventos.filter((e) => e.status != 'rascunho' && e.data >= hoje()), e = l[0], r = e && minha(e.id)?.resposta;
     return `<h1 style="margin-bottom:14px">Olá, Ir∴ ${esc(eu.nome.split(' ')[0])}</h1>${e ? `<button class="hero" data-a="ir" data-s="ev" data-id="${e.id}"><strong style="max-width:100%">${esc(e.nome)}</strong><span style="max-width:100%">${DL(e.data)}, ${H(e.sessao_hora || e.hora)}</span><em>${r ? (r == 'N' ? 'Você não vai' : 'Você confirmou: ' + BG[r]) : 'Toque para ver quem vai'}</em></button>` : '<p>Nenhum encontro marcado.</p>'}
     ${l.slice(1).map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span></div><button class="btn s" data-a="ir" data-s="ev" data-id="${e.id}">Ver</button></div>`).join('')}
-    ${X.casa.map((f) => f()).join('')}<div class="rowb" style="margin-top:22px"><button class="btn s" data-a="ir" data-s="inst">${I('cel')}Como instalar</button><button class="btn s" data-a="sair">${I('sair')}Sair</button></div>`;
+    ${X.casa.map((f) => f()).join('')}<div class="rowb" style="margin-top:22px">${instalado() ? '' : `<button class="btn s" data-a="instalar">${I('cel')}Como instalar</button>`}<button class="btn s" data-a="sair">${I('sair')}Sair</button></div>`;
   },
-  inst: () => voltar('home') + '<h1>Como instalar</h1><h2>iPhone</h2><ol><li>Abra este endereço no Safari.</li><li>Toque em Compartilhar.</li><li>Toque em "Adicionar à Tela de Início".</li></ol><h2>Android</h2><ol><li>Abra este endereço no Chrome.</li><li>Toque nos três pontos.</li><li>Toque em "Instalar app" ou "Adicionar à tela inicial".</li></ol>',
   ev() {
     const e = ev(V.id); if (!e) return voltar('home') + '<p>Evento não encontrado.</p>';
     const me = minha(e.id), ab = e.status == 'aberto' && hoje() <= e.prazo, tr = T.trab.filter((t) => t.evento_id == e.id), pode = !e.sessao_grau || !eu.grau || nivel(eu.grau) >= nivel(e.sessao_grau);
@@ -221,6 +221,7 @@ async function entrar(sessao) {
 // Toque no alerta: abre direto o evento.
 function abreEvento(id) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); }
 navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.evento && eu && !$('#dlg').open) faz(async () => { V = { m: 'irmao', s: 'home' }; await recarrega(); abreEvento(e.data.evento); }); });
+A.instalar = convidaInstalar;
 A.tentar = () => location.reload();
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { $('#gbox').hidden = !el.value || GR.includes(el.value); $('#gmin').innerHTML = opt(quem(el.value), 'Aprendiz'); } };
 const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, cota, saida, preco, ehAdm, texto, casa: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
