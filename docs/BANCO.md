@@ -114,3 +114,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 ## Agenda
 
 - `agenda`: datas do GOSC e da Loja sem lista. Os eventos da Loja entram na tela a partir de `eventos`. `importar_agenda(p_origem, p_itens)` atualiza hora e local quando a mesma data e título já existem.
+
+## A Loja e nominata
+
+- `loja` (uma linha) e `nominata` são informativas. `gravar_nominata(p_inicio, p_fim, p_itens)` troca todos os cargos da gestão. Assinaturas e acesso de adm continuam em `gestoes`.
