@@ -33,6 +33,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | `loja.js` | dados da Loja, nominata e importação dos cargos |
 | `aniver.js` | aniversários, família do irmão, casamento e iniciação |
 | `enquete.js` | enquetes com ícones, voto e resultado |
+| `gosc.js` | leitura do PDF de interstício do GOSC, no aparelho |
 | `intersticio.js` | resumo do irmão no grau e sessões do relatório do GOSC |
 | `contatos.js` | contatos dos irmãos e cunhadas, com WhatsApp e e-mail |
 | `mensagens.js` | textos dos alertas, editáveis pelo adm (tabela `mensagens_push`) |
