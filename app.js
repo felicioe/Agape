@@ -3,6 +3,7 @@ import { arte, blob, emPDF } from './arte.js';
 import { modGestao } from './gestao.js';
 import { modFinancas } from './financas.js';
 import { modVida } from './vida.js';
+import { modIntersticio } from './intersticio.js';
 import { modEnquete } from './enquete.js';
 import { modAgenda } from './agenda.js';
 import { modLoja } from './loja.js';
@@ -105,7 +106,7 @@ const IR = {
     : `${vis.length ? `<label for="cv">Irmão que você já levou</label><select id="cv" data-c="gvis">${opt([['', 'Novo visitante'], ...vis.map((v) => [v.id, v.nome])])}</select>` : ''}<form data-f="convidado"><label for="cn">Nome</label><input id="cn" required maxlength="120"><label for="cg">Grau</label><select id="cg">${opt(GR.slice(0, 4).map((x) => [x, x]), 'Mestre')}</select><label for="cl">Loja</label><input id="cl" maxlength="120" placeholder="Nome e número da Loja">${part}<label class="chk"><input type="checkbox" id="ck">O visitante autoriza guardar nome, grau e Loja para as próximas visitas</label>${paga}<button class="btn p w">Incluir na lista</button></form>`}`;
   },
 };
-const MN = [['eventos', 'cal', 'Sessões e eventos'], ['agendas', 'cal', 'Agenda'], ['bebidas', 'copo', 'Geladeira'], ['contas', 'conta', 'Contas e faturas'], ['caixa', 'cx', 'Caixa'], ['trabalhos', 'conta', 'Trabalhos'], ['certs', 'selo', 'Presenças e certificados'], ['votacoes', 'voto', 'Enquetes'], ['visitantes', 'gente', 'Visitantes'], ['relat', 'graf', 'Relatórios'], ['lojaadm', 'templo', 'A Loja e nominata'], ['gestoes', 'selo', 'Gestões'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações']];
+const MN = [['eventos', 'cal', 'Sessões e eventos'], ['agendas', 'cal', 'Agenda'], ['bebidas', 'copo', 'Geladeira'], ['contas', 'conta', 'Contas e faturas'], ['caixa', 'cx', 'Caixa'], ['trabalhos', 'conta', 'Trabalhos'], ['certs', 'selo', 'Presenças e certificados'], ['inter', 'graf', 'Interstício'], ['votacoes', 'voto', 'Enquetes'], ['visitantes', 'gente', 'Visitantes'], ['relat', 'graf', 'Relatórios'], ['lojaadm', 'templo', 'A Loja e nominata'], ['gestoes', 'selo', 'Gestões'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações']];
 const menuDe = () => (eu.adm ? MN : MN.filter((m) => m[0] == 'certs'));
 const AD = {
   eventos: () => `<h1>Sessões e eventos</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="form">${I('mais')}Nova sessão ou evento</button></div>${T.eventos.slice().reverse().map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span><br>${TAG[e.status]}</div><button class="btn s" data-a="ir" data-s="evd" data-id="${e.id}">Abrir</button></div>`).join('') || '<p>Nenhum evento cadastrado. Comece pela próxima sessão.</p>'}`,
@@ -264,7 +265,7 @@ A.tentar = () => location.reload();
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { const g = $('#gmin').value; $('#gmin').innerHTML = opt(quem(el.value), g == 'publica' ? 'Aprendiz' : g); ajusta(); }, gmin: ajusta, aga: ajusta };
 const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, TIPOS_SESSAO, CAMARA, abaixo, cota, saida, preco, ehAdm, texto, A, mini: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
 let alertas, acesso;
-for (const m of [modGestao, modFinancas, modAgenda, modEnquete, modVida, modAniver, modLoja, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
+for (const m of [modGestao, modFinancas, modAgenda, modEnquete, modVida, modIntersticio, modAniver, modLoja, modAlertas, modAcesso]) { const x = m(X); if (x.enq) X.enq = x.enq; if (x.datas) X.datas = x.datas; if (x.confere) alertas = x; if (x.biometria) acesso = x; Object.assign(IR, x.IR); Object.assign(AD, x.AD); Object.assign(A, x.A); Object.assign(F, x.F); Object.assign(C, x.C); Object.assign(CAR, x.CAR); Object.assign(PAI, x.PAI); Object.assign(ARTES, x.ARTES); }
 let usuario;
 db.auth.onAuthStateChange((x, s) => { const u = s?.user?.id || null; if (u === usuario) return; usuario = u; setTimeout(() => entrar(s), 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);

@@ -2,7 +2,7 @@
 
 ## Próximas
 
-1. **Interstício:** Aprendiz precisa de 1 ano e 6 meses no grau, 20 sessões de Aprendiz e 75% de presença. A data em que cada um chegou ao grau atual já tem campo no cadastro (`irmaos_privado.grau_desde`). Faltam a regra do Companheiro e os relatórios de presença do GOSC, que o dono vai enviar.
+1. **Interstício:** tela pronta com o relatório do GOSC (tabela `intersticio`). Metas do relatório: 75% de frequência e 18 meses no grau; 40 sessões para Aprendiz e 20 para Companheiro. Falta o envio do relatório novo pelo próprio app e a confirmação das 40 sessões com o dono, que havia informado 20.
 2. **Importar extrato OFX** para sugerir a baixa dos Pix.
 3. **Modo tablet** para a geladeira, sem deixar um adm logado no aparelho.
 
