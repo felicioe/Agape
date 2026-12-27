@@ -1,3 +1,4 @@
+import { entrada } from '../_shared/seguranca.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from 'npm:@simplewebauthn/server@13.3.3';
 
@@ -10,13 +11,23 @@ const out = (o: unknown, status = 200) => new Response(JSON.stringify(o), { stat
 const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const bin = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const rpc = async (n: string, a: Record<string, unknown>) => { const { data, error } = await srv.rpc(n, a); if (error) throw error; return data; };
-const usuario = async (req: Request) => { const t = (req.headers.get('authorization') ?? '').replace(/^Bearer /i, ''); if (!t) return null; const { data } = await srv.auth.getUser(t); return data.user?.id ?? null; };
+const usuario = async (req: Request) => {
+  const t = (req.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
+  if (!t) return null;
+  const { data } = await srv.auth.getUser(t);
+  if (!data.user) return null;
+  const cliente = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { ...opt, global: { headers: { Authorization: 'Bearer ' + t } } });
+  const perfil = await cliente.rpc('meu_perfil');
+  return perfil.error || !perfil.data?.length ? null : data.user.id;
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return out({ erro: 'Método inválido.' }, 405);
   try {
-    const b = await req.json().catch(() => ({})), nao = () => out({ erro: 'Biometria não reconhecida. Entre com CIM e PIN.' }, 401);
+    const entradaReq = await entrada(req, srv, 'biometria');
+    if (entradaReq.status !== 200) return out({ erro: 'Pedido inválido ou limite de tentativas atingido.' }, entradaReq.status);
+    const b = entradaReq.body, nao = () => out({ erro: 'Biometria não reconhecida. Entre com CIM e PIN.' }, 401);
     if (b.acao === 'cadastrar' || b.acao === 'gravar') {
       const u = await usuario(req); if (!u) return out({ erro: 'Entre no app antes de ativar a biometria.' }, 401);
       if (b.acao === 'cadastrar') {
