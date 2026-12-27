@@ -72,6 +72,9 @@ Letra base de 18 px, botões com 44 px ou mais, ícone sempre com nome, uma aç�
 
 A função `acesso` recebe `entrar` (CIM + PIN) ou `criar` (CIM + código + PIN). O PIN nunca é a senha: ela é derivada com um segredo guardado no banco. Cinco erros bloqueiam por 15 minutos. O adm gera o código em "Irmãos e acessos".
 
+
+**Visões e simulação.** O menu retrátil (`menu()` em `app.js`) troca entre Irmão, Adm e Super adm. O super adm pode ver o app como outro irmão: o `fetch` do cliente manda `x-ver-como`, e `app.eu()` responde como ele só em transação de leitura. Funções de leitura precisam ser `stable`; as `volatile` são recusadas na simulação. O voto não aparece (`app.simulando()`).
+
 ## Testar
 
 Sirva a pasta com `python3 -m http.server` e abra `http://localhost:8000`. **O app local usa o banco real**: não grave dados de teste. Para testar regras do banco, use um bloco `do $$ ... $$` que termine em `raise exception`, para desfazer tudo.

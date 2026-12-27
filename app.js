@@ -12,7 +12,13 @@ import { modAlertas } from './alertas.js';
 import { modAcesso } from './acesso.js';
 import { instalado, convidaInstalar } from './instalar.js';
 
-const db = window.supabase.createClient(URL_BANCO, CHAVE);
+// Na simulação, cada consulta leva o irmão escolhido em x-ver-como: o banco responde como ele e recusa gravações.
+let simula = null, dono = null;
+const SO_LER = () => Promise.resolve(new Response(JSON.stringify({ code: 'P0001', message: 'Você está simulando um irmão. Saia da simulação para alterar algo.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+const db = window.supabase.createClient(URL_BANCO, CHAVE, { global: { fetch: (u, o = {}) => {
+  const p = String(u).slice(URL_BANCO.length), m = o.method || 'GET', le = /^(GET|HEAD)$/.test(m); if (!simula || p.startsWith('/auth/')) return fetch(u, o);
+  if (!le && !/^\/rest\/v1\/rpc\/|^\/storage\/v1\/object\/(list|sign)\//.test(p)) return SO_LER(); if (!p.startsWith('/rest/')) return fetch(u, o);
+  const h = new Headers(o.headers); h.set('x-ver-como', simula); return fetch(u, { ...o, headers: h }); } } });
 const $ = (s) => document.querySelector(s), app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const R = (v) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -27,7 +33,7 @@ const GR = ['Aprendiz', 'Companheiro', 'Mestre', 'Mestre Instalado', 'Não maço
 const nivel = (g) => Math.min(GR.indexOf(g), 2);
 const linhas = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 const opt = (o, v) => o.map(([k, t]) => `<option value="${esc(k)}"${k == v ? ' selected' : ''}>${esc(t)}</option>`).join('');
-const P = { menu: 'M4 6h16M4 12h16M4 18h16', volta: 'M15 4l-8 8 8 8', mais: 'M12 5v14M5 12h14', cal: 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5', gente: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7', cfg: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', cel: 'M7 2h10v20H7zM11 18h2', copo: 'M6 3h12l-1.5 18h-9zM6.7 10h10.6M14 3l1-2', pix: 'M3 6h18v12H3zM3 10h18M7 15h4', conta: 'M6 2h9l4 4v16H6zM15 2v4h4M9 11h7M9 15h7', cx: 'M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5', graf: 'M4 20V10M10 20V4M16 20v-7M21 20H3', voto: 'M4 11h16v10H4zM8 11V3h8v8M10 6l1.5 1.5L14 5M9 14h6', estr: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z', selo: 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13l-2 8 5-3 5 3-2-8', lista: 'M5 4h14v17H5zM9 2h6v4H9zM8 11l1.200 1.200L11.500 10M8 16l1.200 1.200L11.500 15M14 11.500h2.500M14 16.500h2.500', templo: 'M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18M4 18h16', letra: 'M2 19L8 5l6 14M4.300 14h7.400M15 19l3.500-9L22 19M16.200 16h4.600', casa: 'M3 11l9-8 9 8M5 9.500V21h5v-6h4v6h5V9.500', sino: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4M12 2v3', rosto: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9v2M15 9v2M12 9v4h-1M9 15.5c2 1.500 4 1.500 6 0', livro: 'M12 6C10 4 7 4 3 4v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', caneta: 'M4 18l1-5L15 3l4 4L9 17zM12 6l4 4M4 22h16', bolo: 'M4 21v-8h16v8M2 21h20M4 16.500c2 2 4 2 5.300 0 1.400 2 4 2 5.400 0 1.300 2 3.300 2 5.300 0M8 13V9M12 13V9M16 13V9M8 6V4M12 6V4M16 6V4', prato: 'M7 3v7M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-3 1-3 9 0 10v8M17 3v10', sair: 'M10 4H4v16h6M15 8l5 4-5 4M20 12H9' };
+const P = { olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', menu: 'M4 6h16M4 12h16M4 18h16', volta: 'M15 4l-8 8 8 8', mais: 'M12 5v14M5 12h14', cal: 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5', gente: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7', cfg: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', cel: 'M7 2h10v20H7zM11 18h2', copo: 'M6 3h12l-1.5 18h-9zM6.7 10h10.6M14 3l1-2', pix: 'M3 6h18v12H3zM3 10h18M7 15h4', conta: 'M6 2h9l4 4v16H6zM15 2v4h4M9 11h7M9 15h7', cx: 'M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5', graf: 'M4 20V10M10 20V4M16 20v-7M21 20H3', voto: 'M4 11h16v10H4zM8 11V3h8v8M10 6l1.5 1.5L14 5M9 14h6', estr: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z', selo: 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13l-2 8 5-3 5 3-2-8', lista: 'M5 4h14v17H5zM9 2h6v4H9zM8 11l1.200 1.200L11.500 10M8 16l1.200 1.200L11.500 15M14 11.500h2.500M14 16.500h2.500', templo: 'M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18M4 18h16', letra: 'M2 19L8 5l6 14M4.300 14h7.400M15 19l3.500-9L22 19M16.200 16h4.600', casa: 'M3 11l9-8 9 8M5 9.500V21h5v-6h4v6h5V9.500', sino: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4M12 2v3', rosto: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9v2M15 9v2M12 9v4h-1M9 15.5c2 1.500 4 1.500 6 0', livro: 'M12 6C10 4 7 4 3 4v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14', caneta: 'M4 18l1-5L15 3l4 4L9 17zM12 6l4 4M4 22h16', bolo: 'M4 21v-8h16v8M2 21h20M4 16.500c2 2 4 2 5.300 0 1.400 2 4 2 5.400 0 1.300 2 3.300 2 5.300 0M8 13V9M12 13V9M16 13V9M8 6V4M12 6V4M16 6V4', prato: 'M7 3v7M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-3 1-3 9 0 10v8M17 3v10', sair: 'M10 4H4v16h6M15 8l5 4-5 4M20 12H9' };
 const I = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 let eu = null, T = {}, V = { m: 'irmao', s: 'home' }, vez = 0, tm;
@@ -106,8 +112,8 @@ const IR = {
     : `${vis.length ? `<label for="cv">Irmão que você já levou</label><select id="cv" data-c="gvis">${opt([['', 'Novo visitante'], ...vis.map((v) => [v.id, v.nome])])}</select>` : ''}<form data-f="convidado"><label for="cn">Nome</label><input id="cn" required maxlength="120"><label for="cg">Grau</label><select id="cg">${opt(GR.slice(0, 4).map((x) => [x, x]), 'Mestre')}</select><label for="cl">Loja</label><input id="cl" maxlength="120" placeholder="Nome e número da Loja">${part}<label class="chk"><input type="checkbox" id="ck">O visitante autoriza guardar nome, grau e Loja para as próximas visitas</label>${paga}<button class="btn p w">Incluir na lista</button></form>`}`;
   },
 };
-const MN = [['eventos', 'cal', 'Sessões e eventos'], ['agendas', 'cal', 'Agenda'], ['bebidas', 'copo', 'Geladeira'], ['contas', 'conta', 'Contas e faturas'], ['caixa', 'cx', 'Caixa'], ['trabalhos', 'conta', 'Trabalhos'], ['certs', 'selo', 'Presenças e certificados'], ['inter', 'graf', 'Interstício'], ['votacoes', 'voto', 'Enquetes'], ['visitantes', 'gente', 'Visitantes'], ['relat', 'graf', 'Relatórios'], ['lojaadm', 'templo', 'A Loja e nominata'], ['gestoes', 'selo', 'Gestões'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações']];
-const menuDe = () => (eu.adm ? MN : MN.filter((m) => m[0] == 'certs'));
+const MN = [['eventos', 'cal', 'Sessões e eventos'], ['agendas', 'cal', 'Agenda'], ['bebidas', 'copo', 'Geladeira'], ['contas', 'conta', 'Contas e faturas'], ['caixa', 'cx', 'Caixa'], ['trabalhos', 'conta', 'Trabalhos'], ['certs', 'selo', 'Presenças e certificados'], ['inter', 'graf', 'Interstício'], ['votacoes', 'voto', 'Enquetes'], ['visitantes', 'gente', 'Visitantes'], ['relat', 'graf', 'Relatórios'], ['lojaadm', 'templo', 'A Loja e nominata'], ['gestoes', 'selo', 'Gestões'], ['acessos', 'gente', 'Irmãos e acessos'], ['cfg', 'cfg', 'Configurações'], ['simular', 'olho', 'Ver como um irmão']];
+const menuDe = () => MN.filter((m) => (m[0] == 'simular' ? eu.super_adm : eu.adm || m[0] == 'certs'));
 const AD = {
   eventos: () => `<h1>Sessões e eventos</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="form">${I('mais')}Nova sessão ou evento</button></div>${T.eventos.slice().reverse().map((e) => `<div class="li"><div><b>${esc(e.nome)}</b><br><span class="mut">${DL(e.data)}</span><br>${TAG[e.status]}</div><button class="btn s" data-a="ir" data-s="evd" data-id="${e.id}">Abrir</button></div>`).join('') || '<p>Nenhum evento cadastrado. Comece pela próxima sessão.</p>'}`,
   evd() {
@@ -122,6 +128,7 @@ const AD = {
   },
   arte() { const e = ev(V.id); return `${voltar('evd', e.id)}<h1>Convite</h1>${e.convite_arquivo ? `<div class="seg tabs"><button data-a="qualConv" data-k="" aria-pressed="${!V.loja}">Da Loja</button><button data-a="qualConv" data-k="1" aria-pressed="${!!V.loja}">Só o recebido</button></div>` : ''}${saida('Convite: ' + e.nome)}`; },
   acessos: () => `<h1>Irmãos e acessos</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="irform">${I('mais')}Novo irmão</button><button class="btn" data-a="ir" data-s="inicial">Senha provisória</button></div><p class="mut">O irmão entra com o CIM e a senha provisória, e o app obriga a criar um PIN.</p><label for="bq">Buscar</label><input id="bq" type="search" autocomplete="off" placeholder="Nome do irmão">${T.irmaos.slice().sort((a, b) => b.ativo - a.ativo).map((i) => `<div class="li" data-busca="${esc(i.nome)}" style="flex-wrap:wrap"><div style="flex:1 1 190px"><b>Ir∴ ${esc(i.nome)}</b><br><span class="sm mut">${esc(i.grau)}${i.filiado ? ', filiado' : ''}</span> ${!i.ativo ? '<span class="tag r">Inativo</span>' : `${ehAdm(i) ? '<span class="tag y">Adm</span> ' : ''}${i.user_id ? '<span class="tag g">Com acesso</span>' : '<span class="tag">Ainda não entrou</span>'}`}</div>${!i.super_adm || eu.super_adm ? `<button class="btn s" data-a="ir" data-s="irform" data-id="${i.id}">Editar</button>` : ''}${i.ativo && i.user_id && i.id != eu.id && (!ehAdm(i) || eu.super_adm) ? `<button class="btn s" data-a="redefine" data-id="${i.id}">Redefinir senha</button>` : ''}</div>`).join('')}`,
+  simular: () => `<h1>Ver como um irmão</h1><p>Você vê o app como ele vê, sem poder alterar nada. O voto dele nas enquetes não aparece, porque é secreto. Cada consulta fica registrada.</p><label for="bq">Buscar</label><input id="bq" type="search" autocomplete="off" placeholder="Nome do irmão">${T.irmaos.filter((i) => i.ativo && i.id != eu.id).map((i) => `<div class="li" data-busca="${esc(i.nome)}"><div><b>Ir∴ ${esc(i.nome)}</b><br><span class="sm mut">${esc(i.grau)}</span> ${ehAdm(i) ? '<span class="tag y">Adm</span> ' : ''}${i.user_id ? '' : '<span class="tag">Ainda não entrou</span>'}</div><button class="btn s" data-a="simular" data-id="${i.id}">Ver</button></div>`).join('')}`,
   cfg: () => `<h1>Configurações</h1><h2>Moldura do convite e do certificado</h2><p>Envie uma vez a imagem da moldura, em JPG. Ela fica guardada no banco e só abre para quem emite.</p><label for="mold">Imagem da moldura</label><input id="mold" type="file" accept="image/jpeg"><p id="mst" class="mut"></p>${X.config.map((f) => f()).join('')}`,
 };
 
@@ -146,13 +153,22 @@ const tamanho = () => { try { const t = localStorage.getItem('tam'); return TAM[
 const poeTamanho = (t) => { document.documentElement.dataset.tam = t; try { localStorage.setItem('tam', t); } catch { /* sem armazenamento */ } };
 document.documentElement.dataset.tam = tamanho();
 const NAV = [['home', 'casa', 'Início'], ['agenda', 'cal', 'Agenda', ['ev', 'conv']], ['gel', 'copo', 'Geladeira'], ['pagar', 'pix', 'Pagar', ['pix']], ['enqs', 'voto', 'Enquetes', ['vot']]];
+// Menu retrátil: em cima, a visão (irmão, adm, super adm); embaixo, o menu do administrador. Fecha ao escolher.
+const VISAO = { irmao: 'Irmão', adm: 'Adm', chanceler: 'Chanceler', super: 'Super adm' };
+const perfilDe = () => (V.m == 'irmao' ? 'irmao' : !eu.adm ? 'chanceler' : eu.super_adm ? 'super' : 'adm');
+function menu(abre) {
+  const g = $('#gav'); $('#bmenu').setAttribute('aria-expanded', !!abre); if (!abre) { g.hidden = true; return; }
+  const pf = perfilDe(), c = PAI[V.s] || V.s, l = ['irmao', eu.adm ? 'adm' : 'chanceler', ...(dono?.super_adm && !simula ? ['super'] : [])];
+  g.innerHTML = `<nav class="side" aria-label="Menu"><div class="sh"><b>Ver como</b><button data-a="ham" aria-label="Fechar o menu">✕</button></div><div class="vz">${l.map((k) => `<button data-a="visao" data-m="${k}" aria-pressed="${k == pf}">${VISAO[k]}</button>`).join('')}</div>${V.m == 'adm' ? menuDe().map((m) => `<button data-a="ir" data-s="${m[0]}" aria-current="${m[0] == c}">${I(m[1])}${m[2]}</button>`).join('') : ''}</nav>`;
+  g.hidden = false; g.querySelector('[aria-pressed=true]').focus();
+}
 function draw(topo) {
   if (!eu) return login();
   document.body.className = V.m == 'irmao' ? (V.s == 'home' ? 'nb ini' : 'nb') : '';
-  $('#topo').hidden = false; $('#visao').hidden = !eu.adm && !eu.chanceler;
-  $('#visao').innerHTML = [['irmao', 'Irmão'], ['adm', eu.adm ? 'Adm' : 'Chanceler']].map(([k, t]) => `<button data-a="visao" data-m="${k}" aria-pressed="${V.m == k}">${t}</button>`).join('');
+  $('#topo').hidden = false; const gere = eu.adm || eu.chanceler, pf = perfilDe(); $('#bmenu').hidden = !gere; $('#perfil').hidden = !gere; $('#perfil').textContent = VISAO[pf];
+  $('#sim').hidden = !simula; if (simula) $('#sim').innerHTML = `<span>Vendo como <b>Ir∴ ${esc(eu.nome)}</b>. Só leitura.</span><button class="btn s" data-a="simSair">Sair da simulação</button>`;
   if (V.m == 'irmao') app.innerHTML = `<main class="ph">${tela(IR)}</main><nav class="nav" aria-label="Atalhos">${NAV.map(([k, i, t, f]) => `<button data-a="ir" data-s="${k}"${V.s == k || f?.includes(V.s) ? ' aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}</nav>`;
-  else { const c = PAI[V.s] || V.s; app.innerHTML = `<button class="ham" data-a="ham" aria-expanded="false">${I('menu')}Menu: ${MN.find((m) => m[0] == c)[2]}</button><div class="adm"><nav class="side" aria-label="Menu do administrador">${menuDe().map((m) => `<button data-a="ir" data-s="${m[0]}" aria-current="${m[0] == c}">${I(m[1])}${m[2]}</button>`).join('')}</nav><main class="main">${tela(AD)}</main></div>`; }
+  else app.innerHTML = `<main class="main">${tela(AD)}</main>`;
   if (V.s == 'form') ajusta();
   if (topo) scrollTo(0, 0);
   if (ARTES[V.s] && !(CAR[V.s] && !V.ok)) montar();
@@ -190,10 +206,15 @@ const A = {
   tam(b) { poeTamanho(b.k); draw(); toast('Tamanho alterado.'); },
   tamLogin() { const k = Object.keys(TAM), c = $('#cim').value; poeTamanho(k[(k.indexOf(tamanho()) + 1) % 3]); V.cim = V.novo ? V.cim : c; login(); },
   novo() { V = { m: 'irmao', s: 'home' }; login(); },
-  async sair() { await alertas.desliga().catch(console.error); await db.auth.signOut({ scope: 'local' }); },
-  visao(b) { V = { m: b.m, s: b.m != 'adm' ? 'home' : eu.adm ? 'eventos' : 'certs' }; draw(1); recarrega().catch((e) => toast(erro(e))); },
-  ham(b, el) { el.setAttribute('aria-expanded', $('.side').classList.toggle('open')); },
-  async ir(b) { $('#toast').hidden = true; V = { m: V.m, s: b.s, id: b.id || null, k: b.k || null }; draw(1); if (V.m == 'irmao' && b.s == 'ev') rpc('ver_evento', { p_evento: b.id }).catch(console.error); if (CAR[b.s] || ['home', 'ev', 'listas', 'eventos', 'evd', 'acessos'].includes(b.s)) await recarrega(); if (b.s == 'cfg') { const f = await moldura(); if ($('#mst')) $('#mst').textContent = f ? 'Moldura já enviada. Uma nova substitui a atual.' : 'Nenhuma moldura enviada.'; } },
+  async sair() { if (simula) return A.simSair(); await alertas.desliga().catch(console.error); await db.auth.signOut({ scope: 'local' }); },
+  visao(b) { menu(); if (!simula) eu = { ...dono, super_adm: dono.super_adm && b.m != 'adm' }; V = b.m == 'irmao' ? { m: 'irmao', s: 'home' } : { m: 'adm', s: b.m == 'super' ? 'simular' : eu.adm ? 'eventos' : 'certs' }; draw(1); recarrega().catch((e) => toast(erro(e))); },
+  ham() { menu($('#gav').hidden); },
+  async simular(b) {
+    await rpc('registrar_simulacao', { p_irmao: b.id });
+    try { simula = b.id; const p = await rpc('meu_perfil'); if (!p.length) throw new Error('perfil vazio'); eu = p[0]; T = {}; V = { m: 'irmao', s: 'home' }; await recarrega(1); } catch (e) { await A.simSair(); throw e; }
+  },
+  async simSair() { simula = null; eu = dono; T = {}; V = { m: 'adm', s: 'simular' }; await recarrega(1); },
+  async ir(b) { menu(); $('#toast').hidden = true; V = { m: V.m, s: b.s, id: b.id || null, k: b.k || null }; draw(1); if (V.m == 'irmao' && b.s == 'ev' && !simula) rpc('ver_evento', { p_evento: b.id }).catch(console.error); if (CAR[b.s] || ['home', 'ev', 'listas', 'eventos', 'evd', 'acessos'].includes(b.s)) await recarrega(); if (b.s == 'cfg') { const f = await moldura(); if ($('#mst')) $('#mst').textContent = f ? 'Moldura já enviada. Uma nova substitui a atual.' : 'Nenhuma moldura enviada.'; } },
   tipoConv(b) { V.fam = !!b.k; draw(); },
   async aba(b) { V.aba = b.k; draw(); if (b.k == 'v') { await pegaConvite(ev(V.id)); if (V.aba == 'v') draw(); } },
   qualConv(b) { V.loja = !!b.k; draw(); }, muda() { V.muda = 1; draw(); },
@@ -247,21 +268,23 @@ const F = {
   },
 };
 async function faz(fn, bt) { if (bt?.disabled) return; if (bt) bt.disabled = true; try { await fn(); } catch (e) { toast(erro(e)); } finally { if (bt) bt.disabled = false; } }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) faz(() => A[b.dataset.a](b.dataset, b), /^(ir|aba|visao|ham)$/.test(b.dataset.a) ? null : b); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && simula && /^(al|bio)[a-z]+$/.test(b.dataset.a)) return toast('Na simulação, os alertas e a biometria deste aparelho não mudam.'); if (b) faz(() => A[b.dataset.a](b.dataset, b), /^(ir|aba|visao|ham|simSair)$/.test(b.dataset.a) ? null : b); });
 document.addEventListener('submit', (e) => { const f = e.target.dataset.f; if (f) { e.preventDefault(); faz(() => F[f](), e.target.querySelector('button.p, button.w')); } });
 document.addEventListener('change', (e) => { const c = e.target.dataset.c; if (c) faz(() => C[c](e.target)); if (e.target.id == 'mold' && e.target.files[0]) faz(async () => { const f = e.target.files[0]; if (f.type != 'image/jpeg' || f.size > 3e6) return toast('Envie um JPG de até 3 MB.'); ok(await db.storage.from('arte').upload('moldura.jpg', f, { upsert: true, contentType: 'image/jpeg' })); fundo = null; $('#mst').textContent = 'Moldura enviada.'; toast('Moldura enviada.'); }); });
 document.addEventListener('input', (e) => { if (e.target.id != 'bq') return; const n = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = n(e.target.value); document.querySelectorAll('[data-busca]').forEach((x) => (x.hidden = !n(x.dataset.busca).includes(q))); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && eu && ['home', 'ev', 'eventos', 'evd'].includes(V.s) && !V.muda && !$('#dlg').open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) recarrega().catch(console.error); });
 
 async function entrar(sessao) {
-  if (!sessao) { eu = null; T = {}; fundo = null; V = { m: 'irmao', s: 'home' }; return login(); }
-  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(alertas.sugere).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); const q = new URLSearchParams(location.search); abreEvento(q.get('evento'), q.get('tela')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
+  if (!sessao) { eu = dono = simula = null; menu(); T = {}; fundo = null; V = { m: 'irmao', s: 'home' }; return login(); }
+  try { const p = await rpc('meu_perfil'); if (!p.length) { await db.auth.signOut({ scope: 'local' }); return toast('Acesso não encontrado. Fale com o administrador.'); } eu = dono = p[0]; await dados(); V = { m: 'irmao', s: 'home' }; await CAR.home?.(); V.ok = 1; $('#toast').hidden = true; draw(1); Promise.all([alertas.confere(), acesso.biometria()]).then(alertas.sugere).then(() => { if (V.s == 'home' && !$('#dlg').open) draw(); }); const q = new URLSearchParams(location.search); abreEvento(q.get('evento'), q.get('tela')); } catch (e) { app.innerHTML = '<div class="cg"><p>Não foi possível carregar.</p><button class="btn p" data-a="tentar">Tentar de novo</button></div>'; console.error(e); }
 }
 // Toque no alerta: abre direto o evento.
 function abreEvento(id, tela) { if (location.search) history.replaceState(null, '', location.pathname); if (id && eu && ev(id)) return A.ir({ s: 'ev', id }); if (eu && tela == 'aniv') return A.ir({ s: 'aniv' }); }
 navigator.serviceWorker?.addEventListener('message', (e) => { if ((e.data?.evento || e.data?.tela) && eu && !$('#dlg').open) faz(async () => { V = { m: 'irmao', s: 'home' }; await recarrega(); abreEvento(e.data.evento, e.data.tela); }); });
 A.instalar = convidaInstalar;
 A.tentar = () => location.reload();
+$('#gav').addEventListener('click', (e) => { if (e.target.id == 'gav') menu(); });
+document.addEventListener('keydown', (e) => { if (e.key == 'Escape' && !$('#gav').hidden) { menu(); $('#bmenu').focus(); } });
 const C = { async rec(el) { V.rec = null; const f = el.files[0], p = $('#recp'); p.innerHTML = f ? '<p>Abrindo o convite...</p>' : ''; if (!f) return; try { const { b, paginas } = await lerConvite(f); V.rec = b; const u = URL.createObjectURL(b); p.innerHTML = `<img alt="Convite escolhido" src="${u}" style="max-width:220px;max-height:280px;border-radius:10px">`; if (paginas > 1) toast(`O PDF tem ${paginas} páginas. Será usada a primeira.`); } catch (e) { p.innerHTML = ''; el.value = ''; throw e; } }, sess(el) { const g = $('#gmin').value; $('#gmin').innerHTML = opt(quem(el.value), g == 'publica' ? 'Aprendiz' : g); ajusta(); }, gmin: ajusta, aga: ajusta };
 const X = { db, login, $, esc, R, num, hoje, mais, D, DL, H, n2, GR, BG, opt, I, linhas, toast, ask, rpc, ok, pe, ev, nm, parts, minha, voltar, recarrega, draw, faz, vm, cargo, sessao, TIPOS_SESSAO, CAMARA, abaixo, cota, saida, preco, ehAdm, texto, A, mini: [], evento: [], config: [], get T() { return T; }, get V() { return V; }, set V(v) { V = v; }, get eu() { return eu; } };
 let alertas, acesso;

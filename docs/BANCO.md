@@ -46,6 +46,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `baixar_fatura(p_fatura uuid)`
 - `baixar_participacoes(p_ids uuid[])`
 - `dividir_bebida(p_bebida uuid, p_irmaos uuid[])`: divide uma unidade; `estornar` em uma parte desfaz todas
+- `registrar_simulacao(p_irmao uuid)`: só o super adm; anota na auditoria quem foi simulado
 - `consumir(p_itens jsonb, p_visitante boolean, p_irmao uuid)`
 - `contar_bebida(p_bebida uuid, p_contado integer)`
 - `encerrar_evento(p_evento uuid)`
