@@ -16,8 +16,9 @@ export function modGestao(X) {
 
   const linhaPres = (p, e) => `<div class="li" style="flex-wrap:wrap"><div style="flex:1 1 180px"><b>${p.nome.startsWith('Ir∴') || p.grau == 'Não maçom' ? '' : 'Ir∴ '}${esc(p.nome)}</b><br><span class="sm mut">${esc([p.grau, p.loja].filter(Boolean).join(', '))}${p.enviado_em ? ' · certificado enviado' : ''}</span></div><label class="chk"><input type="checkbox" data-c="pres" data-id="${p.participacao_id}"${p.veio ? ' checked' : ''}>Veio</label>${p.visitante && p.veio && p.grau != 'Não maçom' ? `<button class="btn s" data-a="ir" data-s="cert" data-id="${p.participacao_id}" data-k="${e.id}">Certificado</button>` : ''}</div>`;
   return {
-    PAI: { gform: 'gestoes', cert1: 'certs', cert: 'certs' },
+    PAI: { irform: 'acessos', gform: 'gestoes', cert1: 'certs', cert: 'certs' },
     CAR: {
+      irform: async () => { X.T.irp = X.V.id ? ok(await db.from('irmaos_privado').select('*').eq('irmao_id', X.V.id).maybeSingle()) || {} : {}; },
       gestoes: async () => { X.T.assin = new Set(ok(await db.storage.from('assinaturas').list('', { limit: 1000 })).map((o) => o.name.replace('.png', ''))); },
       assin: async () => { const b = await arq('assinaturas', X.eu.id + '.png'); X.T.minhaAss = b ? URL.createObjectURL(b) : null; },
       cert1: async () => { X.T.pres = await rpc('presencas_sessao', { p_evento: X.V.id }); },
@@ -38,6 +39,12 @@ export function modGestao(X) {
       assin: () => `${voltar('home')}<h1>Minha assinatura</h1>${X.T.minhaAss ? `<img alt="Sua assinatura" src="${X.T.minhaAss}" style="max-width:100%;max-height:150px;background:#fff;padding:12px;border:1px solid var(--line);border-radius:12px">` : '<p>Nenhuma assinatura enviada.</p>'}<label for="fas">${X.T.minhaAss ? 'Trocar' : 'Enviar'} assinatura</label><input id="fas" type="file" accept="image/*" data-c="assina"><p class="mut">Assine em papel branco, com caneta escura, e tire uma foto. O fundo some sozinho. Só você pode trocar a sua assinatura.</p>`,
     },
     AD: {
+      irform() {
+        const i = X.V.id ? pe(X.V.id) : { nome: '', grau: 'Aprendiz', ativo: true }, p = X.T.irp, cv = X.T.part.filter((x) => x.anfitriao_id && x.convidado_grau != 'Não maçom' && ev(x.evento_id)?.status != 'encerrado'), f = (id, l, v, x = '') => `<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" ${x}></div>`;
+        return `${voltar('acessos')}<h1>${X.V.id ? 'Editar irmão' : 'Novo irmão'}</h1><form data-f="irmao"><label for="ino">Nome completo</label><input id="ino" value="${esc(i.nome)}" required maxlength="120"><div class="g2">${f('icim', 'CIM', p.cim, 'inputmode="numeric" maxlength="8"')}<div><label for="igr">Grau</label><select id="igr">${opt(GR.slice(0, 4).map((g) => [g, g]), i.grau)}</select></div>${f('ide', 'Neste grau desde', p.grau_desde, `type="date" max="${hoje()}"`)}${f('ian', 'Aniversário (dia e mês)', i.aniv_dia ? `${String(i.aniv_dia).padStart(2, '0')}/${String(i.aniv_mes).padStart(2, '0')}` : '', 'inputmode="numeric" placeholder="25/12" maxlength="5"')}${f('ite', 'Celular com DDD', p.telefone, 'type="tel"')}</div>
+        <p class="sm mut">Sem o CIM, o irmão não consegue entrar no app. CIM e celular ficam visíveis só para ele e os administradores.</p><label class="chk"><input type="checkbox" id="ifi"${i.filiado ? ' checked' : ''}>Irmão filiado</label><label class="chk"><input type="checkbox" id="iat"${i.ativo ? ' checked' : ''}>Ativo no quadro</label>
+        ${cv.length ? `<label>Já está em alguma lista como convidado?</label><p class="sm mut">Marque para ele passar de convidado a irmão do quadro, sem duplicar.</p>${cv.map((x) => `<label class="chk"><input type="checkbox" class="cvk" value="${x.id}">${esc(x.convidado_nome)}, em ${esc(ev(x.evento_id).nome)} (${D(ev(x.evento_id).data)})</label>`).join('')}` : ''}<button class="btn p w">Salvar irmão</button></form>`;
+      },
       gestoes: () => `<h1>Gestões</h1><p class="mut">Convites e certificados saem em nome do Venerável da data da sessão. Venerável e Mestre de Banquetes têm acesso de adm só durante a gestão.</p>${X.eu.super_adm ? `<div class="rowb"><button class="btn p" data-a="ir" data-s="gform">${I('mais')}Nova gestão</button></div>` : ''}${gestoes().map((g) => `<h2>${mesAno(g.ini)} a ${mesAno(g.fim)}</h2><p>${g.ini > hoje() ? '<span class="tag y">Próxima</span>' : g.fim < hoje() ? '<span class="tag">Encerrada</span>' : '<span class="tag g">Atual</span>'}</p>${CG.map((c, i) => `<div class="li"><div><b>${c}</b><br>Ir∴ ${esc(pe(g[c])?.nome)}</div>${i < 2 ? (X.T.assin.has(g[c]) ? '<span class="tag g">Assinatura ok</span>' : '<span class="tag r">Sem assinatura</span>') : ''}</div>`).join('')}${X.eu.super_adm ? `<div class="rowb"><button class="btn s" data-a="ir" data-s="gform" data-id="${g.ini}">Editar</button></div>` : ''}`).join('')}`,
       gform() {
         const l = gestoes(), g = l.find((x) => x.ini == X.V.id) || {}; let { ini, fim } = g;
@@ -61,6 +68,11 @@ export function modGestao(X) {
       async certEnv() { await rpc('registrar_envio_certificado', { p_participacao: X.V.id }); X.T.pres.find((p) => p.participacao_id == X.V.id).enviado_em = 1; draw(); },
     },
     F: {
+      async irmao() {
+        const v = (i) => $('#' + i).value.trim(), an = v('ian').replace(/\D/g, ''), at = $('#iat').checked, id = X.V.id; if (v('ian') && an.length != 4) return toast('Escreva o aniversário com dia e mês, como 25/12.');
+        const gravar = async () => { await rpc('salvar_irmao', { p_id: id, p_nome: v('ino'), p_grau: v('igr'), p_grau_desde: v('ide') || null, p_dia: an ? +an.slice(0, 2) : null, p_mes: an ? +an.slice(2) : null, p_filiado: $('#ifi').checked, p_ativo: at, p_cim: v('icim'), p_telefone: v('ite'), p_convidados: [...document.querySelectorAll('.cvk:checked')].map((c) => c.value) }); X.V = { m: 'adm', s: 'acessos' }; await recarrega(1); toast('Irmão salvo.'); };
+        if (id && pe(id).ativo && !at) return ask('Inativar este irmão? Ele perde o acesso ao app. O histórico continua.', 'Inativar', () => faz(gravar)); await gravar();
+      },
       async gestao() { await rpc('gravar_gestao', { p_antigo: X.V.id, p_inicio: $('#gi').value, p_fim: $('#gf').value, p_vm: $('#gc0').value, p_chanceler: $('#gc1').value, p_banquetes: $('#gc2').value }); X.V = { m: 'adm', s: 'gestoes' }; await recarrega(1); toast('Gestão salva.'); },
       async trab() {
         const t = $('#wt').value.trim(), f = $('#wa').files[0], x = (/\.(\w+)$/.exec(f?.name || '') || [])[1]?.toLowerCase(), b = $('form .btn'); if (!t || !f) return;

@@ -19,7 +19,7 @@ Fonte da verdade: `supabase/migrations`. Este arquivo é um índice.
 - `eventos`: id, nome, tipo, data, hora, local, prazo, vagas, cardapio, cobranca, valor, cota, visitante_paga, bebidas_inclusas, sessao_grau, sessao_hora, status, reembolso_em, criado_em, ordem_do_dia, ordem_no_convite, sessao_tipo, sessao_publica, descricao, convite_arquivo
 - `faturas`: id, irmao_id, competencia, valor, vencimento, informado_em, pago_em, criado_em
 - `gestoes`: id, cargo, irmao_id, inicio, fim
-- `irmaos_privado`: irmao_id, telefone, cim
+- `irmaos_privado`: irmao_id, telefone, cim, grau_desde
 - `irmaos`: id, user_id, nome, aniv_dia, aniv_mes, adm, ativo, criado_em, grau, filiado, cargo, super_adm
 - `lancamentos`: id, irmao_id, tipo, bebida_id, participacao_id, quantidade, descricao, valor, para_visitante, fatura_id, estorna_id, criado_em, criado_por
 - `participacoes_privado`: participacao_id, restricao, pagador, veio_sessao, veio_agape, informado_em, pago_em, valor_pago, na_conta
@@ -68,6 +68,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `registrar_reembolso(p_evento uuid)`
 - `registrar_saldo_inicial(p_valor numeric)`
 - `repor_bebida(p_bebida uuid, p_quantidade integer, p_custo numeric)`
+- `salvar_irmao(p_id, p_nome, p_grau, p_grau_desde, p_dia, p_mes, p_filiado, p_ativo, p_cim, p_telefone, p_convidados)`
 - `responder(p_evento uuid, p_resposta text, p_restricao text)`
 - `resultado_votacao(p_votacao uuid)`
 - `retirar_convidado(p_participacao uuid)`
