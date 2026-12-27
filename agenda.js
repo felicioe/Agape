@@ -17,7 +17,7 @@ export function modAgenda(X) {
   X.mini.unshift(() => ({ i: 'cal', t: 'Agenda', a: 'data-a="ir" data-s="agenda"' }));
   return {
     PAI: { agimp: 'agendas', agedit: 'agendas' }, CAR: { agenda: ler, agendas: ler },
-    IR: { agenda() { const o = X.V.k || 'loja', l = itens(o); return `${voltar('home')}<h1>Agenda</h1><div class="seg tabs">${Object.entries(ORI).map(([k, t]) => `<button data-a="abaAg" data-k="${k}" aria-pressed="${k == o}">${t}</button>`).join('')}</div>${porMes(l, (x) => (x.ev ? `<button class="ag" data-a="ir" data-s="ev" data-id="${x.ev}">${linha(x)}</button>` : `<div class="ag">${linha(x)}</div>`)) || `<p>${o == 'loja' ? 'Nenhum encontro marcado.' : 'A agenda do GOSC ainda não foi incluída.'}</p>`}`; } },
+    IR: { agenda() { const o = X.V.k || 'loja', l = itens(o); return `${voltar('home')}<h1>Agenda</h1><div class="seg tabs">${Object.entries(ORI).map(([k, t]) => `<button data-a="abaAg" data-k="${k}" aria-pressed="${k == o}">${t}</button>`).join('')}</div>${X.eu?.adm ? `<div class="rowb"><button class="btn" data-a="geriAg" data-k="${o}">${I('cal')}${o == 'gosc' ? 'Editar e compartilhar datas' : 'Editar agenda'}</button></div>` : ''}${porMes(l, (x) => (x.ev ? `<button class="ag" data-a="ir" data-s="ev" data-id="${x.ev}">${linha(x)}</button>` : `<div class="ag">${linha(x)}</div>`)) || `<p>${o == 'loja' ? 'Nenhum encontro marcado.' : 'A agenda do GOSC ainda não foi incluída.'}</p>`}`; } },
     AD: {
       agendas() { const o = X.V.k || 'loja', l = itens(o).filter((x) => !x.ev); return `<h1>Agenda</h1><div class="rowb"><button class="btn p" data-a="ir" data-s="agimp" data-k="${o}">${I('mais')}Incluir datas</button></div><div class="seg tabs">${['loja', 'gosc'].map((k) => `<button data-a="abaAg" data-k="${k}" aria-pressed="${k == o}">${ORI[k]}</button>`).join('')}</div>${o == 'loja' ? '<p class="mut">Os eventos com lista já aparecem sozinhos na agenda. Aqui ficam só as outras datas e as do GOSC compartilhadas.</p>' : '<p class="mut">Marque as datas que também devem aparecer na agenda da Loja.</p>'}${porMes(l, (x) => `<div class="ag" style="flex-wrap:wrap">${linha(x, `<button class="btn s" data-a="ir" data-s="agedit" data-id="${x.id}" data-k="${o}" aria-label="Editar ${esc(x.titulo)}">Editar</button>`)}${x.origem == 'gosc' ? marca(`data-c="compAg" data-id="${x.id}"`, x.compartilhar) : ''}</div>`) || '<p>Nenhuma data.</p>'}`; },
       agedit() {
@@ -44,6 +44,8 @@ export function modAgenda(X) {
     },
     A: {
       abaAg(b) { X.V.k = b.k; draw(); },
+      // atalho do adm: sai da visão de irmão direto para a edição da mesma agenda
+      geriAg(b) { X.V = { m: 'adm', s: 'agendas', k: b.k }; draw(1); },
       abaAgs() { X.V = { m: 'adm', s: 'agendas', k: X.V.k }; draw(1); },
       voltaAg() { X.V.prev = null; draw(1); },
       async gravaAg() { const n = await rpc('importar_agenda', { p_origem: X.V.o, p_itens: X.V.prev.bons }); X.V = { m: 'adm', s: 'agendas', k: X.V.o }; await recarrega(1); toast(n == 1 ? '1 data incluída.' : `${n} datas incluídas.`); },
