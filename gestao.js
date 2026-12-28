@@ -35,7 +35,7 @@ export function modGestao(X) {
     },
     IR: {
       mtrab: () => `${voltar('home')}<h1>Meus trabalhos</h1><button class="btn p w" data-a="ir" data-s="ntrab">${I('mais')}Enviar trabalho</button>${X.T.trabs.filter((w) => w.irmao_id == X.eu.id).map((w) => lin(w, sit(w)[0] == 'Aguardando data' ? `<button class="btn s d" data-a="exTrab" data-id="${w.id}">Excluir</button>` : '')).join('') || '<p>Você ainda não enviou trabalhos.</p>'}`,
-      ntrab: () => `${voltar('mtrab')}<h1>Enviar trabalho</h1><form data-f="trab"><label for="wt">Título</label><input id="wt" required maxlength="160"><label for="wa">Arquivo do trabalho</label><input id="wa" type="file" required><p class="mut">Aceita PDF, Word (DOCX), LibreOffice (ODT), RTF, TXT e foto. Tudo vira PDF: confira o resultado depois de enviar. Grau de ${esc(X.eu.grau || 'Aprendiz')}.</p><button class="btn p w">Enviar</button></form>`,
+      ntrab: () => `${voltar('mtrab')}<h1>Enviar trabalho</h1><form data-f="trab"><label for="wt">Título</label><input id="wt" required maxlength="160"><label for="wa">Arquivo do trabalho</label><input id="wa" type="file" required><p class="mut">Aceita PDF, Word (DOC e DOCX), Pages, LibreOffice (ODT), RTF, TXT e foto. Tudo vira PDF: confira o resultado depois de enviar. Grau de ${esc(X.eu.grau || 'Aprendiz')}.</p><button class="btn p w">Enviar</button></form>`,
       assin: () => `${voltar('home')}<h1>Minha assinatura</h1>${X.T.minhaAss ? `<img alt="Sua assinatura" src="${X.T.minhaAss}" style="max-width:100%;max-height:150px;background:#fff;padding:12px;border:1px solid var(--line);border-radius:12px">` : '<p>Nenhuma assinatura enviada.</p>'}<label for="fas">${X.T.minhaAss ? 'Trocar' : 'Enviar'} assinatura</label><input id="fas" type="file" accept="image/*" data-c="assina"><p class="mut">Assine em papel branco, com caneta escura, e tire uma foto. O fundo some sozinho. Só você pode trocar a sua assinatura.</p>`,
     },
     AD: {
@@ -76,11 +76,11 @@ export function modGestao(X) {
       async gestao() { await rpc('gravar_gestao', { p_antigo: X.V.id, p_inicio: $('#gi').value, p_fim: $('#gf').value, p_vm: $('#gc0').value, p_chanceler: $('#gc1').value, p_banquetes: $('#gc2').value }); X.V = { m: 'adm', s: 'gestoes' }; await recarrega(1); toast('Gestão salva.'); },
       async trab() {
         const t = $('#wt').value.trim(), f = $('#wa').files[0], x = (/\.(\w+)$/.exec(f?.name || '') || [])[1]?.toLowerCase(), b = $('form .btn'); if (!t || !f) return;
-        if (!LE[x] && x != 'pdf') return toast(/^(doc|pages|wps)$/.test(x) ? `No arquivo ${x.toUpperCase()}, use "Salvar como" ou "Exportar" e escolha PDF.` : 'Este formato não é de texto. Envie em PDF.'); if (f.size > 15e6) return toast('O arquivo passa de 15 MB.');
+        if (!LE[x] && x != 'pdf') return toast(/^(wps|key|numbers|ppt|pptx|odp)$/.test(x) ? `No arquivo ${x.toUpperCase()}, use "Salvar como" ou "Exportar" e escolha PDF.` : 'Este formato não é de texto. Envie em PDF.'); if (f.size > 15e6) return toast('O arquivo passa de 15 MB.');
         b.textContent = LE[x] ? 'Convertendo para PDF...' : 'Enviando...'; let p;
-        try { if (LE[x]) p = await emPDFtr(f, x, t, X.eu.nome); else { if (!(await f.slice(0, 1024).text()).includes('%PDF')) throw 0; p = new Blob([f], { type: 'application/pdf' }); } } catch (e) { console.error(e); b.textContent = 'Enviar'; return toast(LE[x] ? 'Não foi possível converter este arquivo. Tente em PDF.' : 'Este arquivo não parece ser um PDF.'); }
+        try { if (LE[x]) p = await emPDFtr(f, x, t, X.eu.nome); else { if (!(await f.slice(0, 1024).text()).includes('%PDF')) throw 0; p = new Blob([f], { type: 'application/pdf' }); } } catch (e) { (e?.aviso ? console.warn : console.error)(e); b.textContent = 'Enviar'; return toast(e?.aviso || (LE[x] ? 'Não foi possível converter este arquivo. Tente em PDF.' : 'Este arquivo não parece ser um PDF.')); }
         try { const id = crypto.randomUUID(), n = `${X.eu.id}/${id}.pdf`; ok(await db.storage.from('trabalhos').upload(n, p, { contentType: 'application/pdf' })); ok(await db.from('trabalhos').insert({ id, titulo: t, arquivo: n })); } finally { b.textContent = 'Enviar'; }
-        X.V = { m: 'irmao', s: 'mtrab' }; await recarrega(1); toast(LE[x] ? 'Trabalho convertido e enviado em PDF.' : 'Trabalho enviado.');
+        X.V = { m: 'irmao', s: 'mtrab' }; await recarrega(1); toast(p.falta ? 'Trabalho enviado em PDF, mas figuras, tabelas ou notas podem ter ficado de fora. Toque em Baixar PDF e confira.' : LE[x] ? 'Trabalho convertido e enviado em PDF. Toque em Baixar PDF e confira.' : 'Trabalho enviado.');
       },
     },
     C: {
