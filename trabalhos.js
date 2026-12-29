@@ -1,3 +1,4 @@
+// Biblioteca: trabalhos publicados, por grau. O banco só entrega os do grau do irmão ou abaixo (app.tem_grau).
 // Importa os trabalhos baixados da biblioteca do GOSC: um ZIP com uma pasta por irmão e o índice em CSV.
 import { LE, emPDFtr } from './converte.js';
 export function modTrabalhos(X) {
@@ -15,9 +16,18 @@ export function modTrabalhos(X) {
       return { nome, titulo: t, grau, data, a, e, i: i?.id, falta, ja: !!i && X.T.trabs.some((w) => w.gosc_em && w.irmao_id == i.id && w.grau == grau && w.titulo.toLowerCase() == t.trim().toLowerCase()) };
     });
   }
+  const no = (w) => { const l = X.T.trab.find((t) => t.trabalho_id == w.id), e = l && X.ev(l.evento_id); return w.gosc_em || w.apresentado_em || (e && e.status != 'rascunho' && e.data < hoje() ? e.data : ''); };
+  const GRAUS = [['Aprendiz', 'Aprendiz'], ['Companheiro', 'Companheiro'], ['Mestre', 'Mestre']], nv = (g) => ({ Companheiro: 1, Mestre: 2, 'Mestre Instalado': 2 }[g] || 0);
+  X.mini.push(() => ({ i: 'livro', t: 'Biblioteca', a: 'data-a="ir" data-s="biblio"' }));
   const DA = (d) => d.split('-').reverse().join('/');
   return {
     PAI: { trabimp: 'trabalhos' },
+    IR: {
+      biblio() {
+        const meu = nv(X.eu.grau), k = X.V.k || 'Aprendiz', l = X.T.trabs.filter((w) => w.grau == k && nv(k) <= meu && no(w)).map((w) => ({ w, n: pe(w.irmao_id)?.nome || '' })).sort((a, b) => a.w.titulo.localeCompare(b.w.titulo, 'pt-BR', { sensitivity: 'base' }));
+        return `${voltar('home')}<h1>Biblioteca</h1><p class="mut">Trabalhos apresentados pelos irmãos da Loja.</p>${meu ? `<div class="seg tabs">${GRAUS.filter(([g]) => nv(g) <= meu).map(([g, t]) => `<button data-a="abaBib" data-k="${g}" aria-pressed="${g == k}">${t}</button>`).join('')}</div>` : ''}${l.length ? `<label for="bq">Buscar</label><input id="bq" type="search" autocomplete="off" placeholder="Título ou nome do irmão"><p class="sm mut">${l.length} ${l.length == 1 ? 'trabalho' : 'trabalhos'} do grau de ${k}.</p>${l.map(({ w, n }) => `<div class="li" data-busca="${esc(w.titulo + ' ' + n)}"><div><b>${esc(w.titulo)}</b><br><span class="sm mut">Ir∴ ${esc(n)}, ${DA(no(w))}</span></div><button class="btn s" data-a="lerTrab" data-id="${w.id}" aria-label="Baixar ${esc(w.titulo)}">Baixar PDF</button></div>`).join('')}` : `<p>Nenhum trabalho do grau de ${k} publicado ainda.</p>`}`;
+      },
+    },
     AD: {
       trabimp() {
         const l = X.V.itens, topo = `${voltar('trabalhos')}<h1>Importar do GOSC</h1>`; if (!l) return `${topo}<p>Escolha o ZIP com uma pasta por irmão e o índice da biblioteca. Nada é gravado antes de você conferir.</p><label for="gzip">Arquivo ZIP</label><input id="gzip" type="file" accept=".zip,application/zip" data-c="gzip">`;
@@ -27,6 +37,7 @@ export function modTrabalhos(X) {
     },
     C: { async gzip(el) { const v = X.V, l = el.files[0] && await ler(el.files[0]).catch((e) => { console.warn(e); return null; }); if (X.V != v || !el.files[0]) return; if (!l) return toast('Não encontrei o índice da biblioteca neste ZIP.'); v.itens = l; draw(1); } },
     A: {
+      abaBib(b) { X.V = { m: 'irmao', s: 'biblio', k: b.k }; draw(1); },
       async gzgrava(_, b) {
         const v = X.V, l = [...document.querySelectorAll('.gzi:checked')].map((x) => v.itens[x.value]); if (!l.length) return toast('Marque pelo menos um trabalho.'); let n = 0; const erros = [];
         for (const x of l) {

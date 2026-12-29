@@ -273,7 +273,7 @@ const F = {
     const tr = linhas(v('trab')).map((l, i) => { const [t, a] = l.split(';').map((x) => x.trim()); return { titulo: t, autor: a || null, ordem: i, trabalho_id: null }; }).filter((t) => t.titulo), co = linhas(v('comp')).map((l) => { const [i, q, u] = l.split(';').map((x) => x.trim()); return { item: i, qtd_pessoa: num(q || 0), unidade: u || 'un' }; }).filter((c) => c.item);
     const mk = [...document.querySelectorAll('.tk:checked')].map((c) => T.trabs.find((w) => w.id == c.value)), alto = mk.find((w) => !g || GR.indexOf(w.grau) > GR.indexOf(g));
     if (alto) return toast(g ? `"${alto.titulo}" é do grau de ${alto.grau} e não cabe em sessão aberta ao grau de ${g}.` : 'Trabalho só entra em evento com sessão.');
-    tr.unshift(...mk.map((w) => ({ titulo: w.titulo, autor: 'Ir∴ ' + pe(w.irmao_id).nome, trabalho_id: w.id }))); tr.forEach((t, i) => (t.ordem = i));
+    tr.unshift(...mk.map((w) => ({ titulo: w.titulo, autor: 'Ir∴ ' + pe(w.irmao_id).nome, trabalho_id: w.id })), ...T.trab.filter((t) => V.id && t.evento_id == V.id && t.trabalho_id && !document.querySelector(`.tk[value="${t.trabalho_id}"]`)).map(({ titulo, autor, trabalho_id }) => ({ titulo, autor, trabalho_id }))); /* mantém o que não aparece no formulário: já apresentado ou de grau acima */ tr.forEach((t, i) => (t.ordem = i));
     const arq = V.rec, ant = ev(V.id)?.convite_arquivo;
     if (arq) o.convite_arquivo = await subirConvite(arq); else if ($('#recx')?.checked) o.convite_arquivo = null;
     const novo = !V.id; let id = V.id; if (novo) id = ok(await db.from('eventos').insert(o).select('id').single()).id; else ok(await db.from('eventos').update(o).eq('id', id)); V.id = id;
