@@ -148,3 +148,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 ## Permissões por função
 
 `permissoes(irmao_id, area)`, auditada. Leitura do próprio irmão e dos administradores; gravação só por `salvar_permissoes(p_irmao, p_areas, p_adm)`, do super administrador. Áreas: eventos, presenca, geladeira, caixa, agenda, enquetes, intersticio, mensagens, loja, contatos, relatorios, simular, gestoes. `meu_perfil()` devolve `areas`. `cims()` atende a importação do interstício sem abrir o cadastro. Quem tem `simular` não simula administradores.
+
+## Trabalhos importados
+
+`trabalhos.gosc_em` marca o que veio da biblioteca do GOSC. `importar_trabalho(p_id, p_irmao, p_titulo, p_grau, p_data)` exige a área `eventos` e o PDF já enviado ao bucket `trabalhos` em `<irmao>/<id>.pdf`; devolve falso se o irmão já tem o mesmo título no mesmo grau.

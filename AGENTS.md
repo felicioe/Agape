@@ -71,6 +71,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 - **Permissões por função** (`permissoes`): o super administrador concede áreas a um irmão sem torná-lo adm. O adm tem todas, menos `simular` e `gestoes`, que são do super adm e podem ser delegadas. Cadastro de irmãos, senhas, Pix e as próprias permissões não são delegáveis por área. Função ou política nova usa `app.exige('area')` / `app.pode('area')`; `app.exige_adm()` fica só para o que é exclusivo do adm. Na interface, use `X.pode('area')`, e tela nova do menu entra no mapa `AREA` do `app.js`.
 - Um evento pode ter o convite recebido de outra Loja ou Potência (`convite_arquivo`, bucket `convites`), que é desenhado dentro da moldura da Loja, em página vertical. PDF recebido vira imagem da primeira página.
 - Convites e mensagens saem em nome do Venerável na data da sessão. Os parabéns saem em nome dos Irmãos da Loja. O certificado leva as assinaturas do Venerável e do Chanceler dessa data.
+- **Trabalhos do GOSC:** quem tem a área `eventos` importa um ZIP com uma pasta por irmão e o índice em CSV (`trabalhos.js`). O trabalho guarda o grau e a data de lá (`gosc_em`), não entra na fila de apresentação e só esse perfil pode tirá-lo do app. O ZIP tem dados dos irmãos: nunca vai para o repositório.
 - Voto secreto. Avaliação anônima, com média a partir de 3 notas.
 
 ## Interface
