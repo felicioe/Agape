@@ -64,6 +64,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 - `fechar_lista(p_evento uuid)`
 - `frequencia(p_ano integer)`
 - `redefinir_senha(p_irmao uuid)`, `senha_provisoria()`
+- `fechar_minha_conta(p_valor numeric)`: o irmão transforma o próprio consumo em aberto em fatura, para pagar na hora; recusa se o total mudou
 - `gerar_faturas(p_competencia date)`
 - `gravar_gestao(p_antigo date, p_inicio date, p_fim date, p_vm uuid, p_chanceler uuid, p_banquetes uuid)`
 - `incluir_irmao(p_evento uuid, p_irmao uuid, p_resposta text)`
