@@ -25,6 +25,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 |---|---|
 | `app.js` | núcleo: estado, navegação, sessões, lista, convite, acessos |
 | `tema.js` | aplica o tema claro ou escuro antes da tela aparecer |
+| `leitor.js` | mostra PDF dentro do app, página por página, em canvas |
 | `legislacao.js` | publicações do GOSC: busca, leitura, download e inclusão por ZIP |
 | `gestao.js` | gestões, assinaturas, presença, certificados, trabalhos, visitantes |
 | `financas.js` | geladeira, conta corrente, faturas, Pix, pagamentos |
