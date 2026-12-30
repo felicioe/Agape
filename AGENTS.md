@@ -75,7 +75,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 - Convites e mensagens saem em nome do Venerável na data da sessão. Os parabéns saem em nome dos Irmãos da Loja. O certificado leva as assinaturas do Venerável e do Chanceler dessa data.
 - **Biblioteca:** trabalho apresentado ou vindo do GOSC é publicado. Aprendiz lê os de Aprendiz; Companheiro, os de Aprendiz e Companheiro; Mestre e Mestre Instalado, todos. A regra está no RLS (`app.tem_grau`), vale para a linha e para o PDF, e **vale também para administradores**. O autor sempre lê o próprio.
 - **Trabalhos do GOSC:** quem tem a área `eventos` importa um ZIP com uma pasta por irmão e o índice em CSV (`trabalhos.js`). O trabalho guarda o grau e a data de lá (`gosc_em`), não entra na fila de apresentação e só esse perfil pode tirá-lo do app. O ZIP tem dados dos irmãos: nunca vai para o repositório.
-- **Legislação:** publicações do GOSC (`publicacoes`), nas mesmas seções do site. A busca (`buscar_publicacoes`) olha o texto inteiro, sem diferenciar acentos. O grau é respeitado no RLS, na linha e no PDF. Só o adm inclui, por ZIP com `indice.json`. Os ZIPs e PDFs nunca vão para o repositório: têm o nome de quem baixou.
+- **Legislação:** publicações do GOSC (`publicacoes`), nas mesmas seções do site. A busca (`buscar_publicacoes`) olha o texto inteiro, sem diferenciar acentos. A navegação é por pastas: seção do site, tipo, assunto e documentos. O grau é respeitado no RLS, na linha e no PDF. Só o adm inclui, por ZIP com `indice.json`. Os ZIPs e PDFs nunca vão para o repositório: têm o nome de quem baixou.
 - Voto secreto. Avaliação anônima, com média a partir de 3 notas.
 
 ## Interface
