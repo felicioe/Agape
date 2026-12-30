@@ -157,3 +157,7 @@ Todas conferem quem está chamando. Mensagens para o usuário saem com código `
 ## Biblioteca
 
 `trabalhos.ler` libera o próprio autor e, para os demais, exige `app.tem_grau(grau)` e que o trabalho esteja publicado (`gosc_em`, `apresentado_em` até hoje, ou `app.apresentado(id)`); a área `eventos` vê também os que estão na fila, sempre dentro do grau. O bucket `trabalhos` segue a linha da tabela. `app.tem_trabalho(arquivo)` responde sem depender do RLS, para ninguém ver ou apagar PDF de grau que não alcança.
+
+## Legislação
+
+`publicacoes` guarda as publicações do GOSC, com seção, tipo, tema, data, grau, texto e o PDF no bucket `publicacoes`. RLS: só irmão logado, até o próprio grau. `buscar_publicacoes(...)` devolve 20 por página, com o trecho encontrado; `marcas` traz o mesmo trecho com `chr(1)`/`chr(2)` em volta das palavras achadas. `resumo_publicacoes()` alimenta os filtros. `importar_publicacao(jsonb)`, `editar_publicacao` e `excluir_publicacao` são só do adm, e não alcançam grau acima do dele.
