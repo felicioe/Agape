@@ -24,6 +24,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 | Arquivo | Conteúdo |
 |---|---|
 | `app.js` | núcleo: estado, navegação, sessões, lista, convite, acessos |
+| `tema.js` | aplica o tema claro ou escuro antes da tela aparecer |
 | `gestao.js` | gestões, assinaturas, presença, certificados, trabalhos, visitantes |
 | `financas.js` | geladeira, conta corrente, faturas, Pix, pagamentos |
 | `ofx.js` | leitura do extrato OFX |
@@ -77,7 +78,7 @@ App web instalável (PWA) da Loja Cavaleiros de Adonhiram nº 204: sessões, ág
 
 ## Interface
 
-Letra base de 18 px, botões com 44 px ou mais, ícone sempre com nome, uma ação principal por tela, confirmação antes do que não se desfaz. Azul `#053659`, dourado `#e2bd66`. Precisa funcionar em 360 px de largura, nos temas claro e escuro. Use o triponto `∴` nas abreviações.
+Letra base de 18 px, botões com 44 px ou mais, ícone sempre com nome, uma ação principal por tela, confirmação antes do que não se desfaz. Azul `#053659`, dourado `#e2bd66`. Precisa funcionar em 360 px de largura, nos temas claro e escuro. O tema segue o aparelho ou a escolha do irmão (`localStorage.tema`, `data-tema` no `<html>`): use sempre as variáveis de `estilo.css`, nunca cor fixa. Use o triponto `∴` nas abreviações.
 
 ## Login
 
